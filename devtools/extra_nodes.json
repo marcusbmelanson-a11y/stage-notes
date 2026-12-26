@@ -1,0 +1,124 @@
+[
+ {
+  "id": 9000000000001,
+  "lat": 42.5017165,
+  "lon": 1.5116996,
+  "tags": {
+   "traffic_calming": "bump",
+   "mock": "yes",
+   "note": "synthetic Stage Notes test node, not in OpenStreetMap"
+  }
+ },
+ {
+  "id": 9000000000002,
+  "lat": 42.502,
+  "lon": 1.5120913,
+  "tags": {
+   "traffic_calming": "bump",
+   "mock": "yes",
+   "note": "synthetic Stage Notes test node, not in OpenStreetMap"
+  }
+ },
+ {
+  "id": 9000000000003,
+  "lat": 42.5055004,
+  "lon": 1.5201026,
+  "tags": {
+   "highway": "speed_camera",
+   "maxspeed": "50",
+   "mock": "yes",
+   "note": "synthetic Stage Notes test node, not in OpenStreetMap"
+  }
+ },
+ {
+  "id": 9000000000004,
+  "lat": 42.5094855,
+  "lon": 1.5318741,
+  "tags": {
+   "traffic_calming": "chicane",
+   "mock": "yes",
+   "note": "synthetic Stage Notes test node, not in OpenStreetMap"
+  }
+ },
+ {
+  "id": 9000000000005,
+  "lat": 42.5591468,
+  "lon": 1.5320279,
+  "tags": {
+   "traffic_calming": "bump",
+   "mock": "yes",
+   "note": "synthetic Stage Notes test node, not in OpenStreetMap"
+  }
+ },
+ {
+  "id": 9000000000006,
+  "lat": 42.594491,
+  "lon": 1.5268553,
+  "tags": {
+   "traffic_calming": "dip",
+   "mock": "yes",
+   "note": "synthetic Stage Notes test node, not in OpenStreetMap"
+  }
+ },
+ {
+  "id": 9000000000007,
+  "lat": 42.6160452,
+  "lon": 1.538271,
+  "tags": {
+   "highway": "speed_camera",
+   "maxspeed": "60",
+   "mock": "yes",
+   "note": "synthetic Stage Notes test node, not in OpenStreetMap"
+  }
+ },
+ {
+  "id": 9000000000008,
+  "lat": 42.6320616,
+  "lon": 1.5112306,
+  "tags": {
+   "barrier": "cattle_grid",
+   "mock": "yes",
+   "note": "synthetic Stage Notes test node, not in OpenStreetMap"
+  }
+ },
+ {
+  "id": 9000000000009,
+  "lat": 42.5557522,
+  "lon": 1.5461004,
+  "tags": {
+   "traffic_calming": "choker",
+   "mock": "yes",
+   "note": "synthetic Stage Notes test node, not in OpenStreetMap"
+  }
+ },
+ {
+  "id": 9000000000010,
+  "lat": 42.449689,
+  "lon": 1.4712774,
+  "tags": {
+   "traffic_calming": "bump",
+   "mock": "yes",
+   "note": "synthetic Stage Notes test node, not in OpenStreetMap"
+  }
+ },
+ {
+  "id": 9000000000011,
+  "lat": 42.4551281,
+  "lon": 1.4510982,
+  "tags": {
+   "ford": "yes",
+   "mock": "yes",
+   "note": "synthetic Stage Notes test node, not in OpenStreetMap"
+  }
+ },
+ {
+  "id": 9000000000012,
+  "lat": 42.560169,
+  "lon": 1.6849348,
+  "tags": {
+   "railway": "level_crossing",
+   "mock": "yes",
+   "note": "synthetic Stage Notes test node, not in OpenStreetMap"
+  }
+ }
+]

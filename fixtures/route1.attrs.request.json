@@ -1,0 +1,31 @@
+{
+ "encoded_polyline": "okldpAmfq|AxC]bFcAzFuAW?tGeBpEyAU~@GdANtBoClEy@|@W`AEz@oCaA}BNgEfDqCtBkGlCmIbCuMj@_Tl@aFLkUtCmt@o@eSxB{NtF{NnLcVbUmXpUuTnLy[~K{NlLsIlMaIvQcHfQqJlM_KrHmMdGmMbH}LnKaJ|LoMnXqQha@eB`GqBbHq@dBoDfQgM~j@sK|[iLhYeTnXsTj[mLfQu`@rU{g@lXyi@fSii@rS{MhP_Lz[yTp[oS|SyAdBwPfQuVxIu`@lAi\\xCcUl@_XpIgSjOqUbTkN~X{ObUqV|XmXjOc]~JwJhC}c@`L}Bj@yh@nKyPiCkV{PcI{F_HqEyCmAmEUuDVyCnAwIjN_MnXsGhQqIlLeIdFqHzAgF_@oFoDyTc[iDmDyDoGoVcZ{R_M}M{D{_@bCsKq@aLaGmOsJgJkEkNkDeK]kN\\mNpCaWfJkZLwBYqBYoq@kPmj@eKkMoHwO}NeTmZyImHkSyNoVmKoJeGwUeDwTNiS|C{RvAiJgAgGeE}H_NcP_`@uSiYaWk^s\\gZsJyLeQwHmSiJ_X}YoRmKk]aKgf@mNuP_K_L?oFr@qBPeBQuTcHqQeIeDk@cLqBuN_GuGuLsKe`@wAkLyB_HgGiFiKiCqIbC_IfDgP~DmPhHsK`DmRn@sGgAsCg@cIsA{AaByFyHw@oIeAqDeImOk_@w^eQwPmRgRia@gf@oOkW}@wCaFcPyCqJaJmd@eJeS}Xo`@iKiTcKuToDyG_Z{r@oLoZwMeReQuTgPuHmIeFuEqIaJwPwF_JmXwNid@mT{XeI_SqHiOeE}VWsV_AoOuAoP_FiVaPq_@{Rq\\iQq\\oKkRsD}Wd@oc@rBwMWsEaEcGwFqLqKqKgLmFuJuIaF_Ji@eTuCqOyCyMeE}QqGiUqNcPaHcRrAu^jG{YvFkT|Ayz@nCai@fBuSpBu^dDkTxB_SAsGaDyHsQuKaP_JkHmKkDoJvAeDvBwBlCwB|JmClLWrQwBbMyDbIuM`Q{NlTmOfSqGjIiHtCaCCaCiA[mFnA}IhJyTvIuPV}M?yV_BcYwKsXmLwMoI}LsFcCsCzEv@dKnBfKdA~JqBtMyCxHcCvJmCnB{Cx@gAcFhBwDrAqDrAwGo@sFoD{FuGqKsHmNqGqP_E{SgAmO}AsQwEqTaGuSiDkPw@oP{EeZ_EwRyAuFiE{@{BxCn@xJTpD`BpPVlIo@rN_BdPm@jL?dM|AjOvBbVvBhUTzSVbVfArT?rQmFjU}Gx\\eu@`~Ako@tyAqKxOwEpNeOl\\iPdc@sPzc@kI~YqKjj@}Mfh@cHjVqDjPmA~Le@vT?rKg@n]wBzUyBpGoDpGe[~c@yJtT_G`FaFdDwHxCiK|DsEpEuDjHsBfFy@`Ke@`Iu@zOw@tG}C~NqCrX{@rIeB`MoE~GyDfFcC~EsBpHiArIgBfD}D`C}Jt@aD~A{DxDyCfDcBjBiBnBwGlCqMXcNPoG`@uNhEoDhBoGnDkHnGqMhM_EtCsEvGkCvIaE~LwD`P}GtSsGzPeF`KyCpFoE~JmBnPmAxMoEn[gG|SeF~U_Gr[}Gve@cB~UiAhOmBtOsB`XuCvRgFhRwDvKcCfSqHvg@iA~LyDxVsDzSyChKkCbLe@dFTnKjAjJbEhJbEjExFlDvB`Fd@jI_A`O]`GeAxGuBpJ}FpJgExMw@jPrC`I`EzOzDrIfArIR~Gq@tGkBzImAlCeBfFg@vEc@nEEvR?fVsApMaCrKkBlDoEvDoCrAcCxCeAbFb@jD`CdD`D\\zB}A|ByDrCwGbFyFbEeGvDyL|EaSr@cHEgG]cHg@aFWiEPaDx@cEvBaDpBqAzBQ|Bz@vAtBn@vBDtEeAvJo@jDQhHn@nHVtHsArLoCpTuEbV_BvG{ExIaFfF_FnFqBdEyAhFsAtImA`P_Aze@v@r^zDx\\lGvZnWjkAjT~jAvGrd@|@jRcBbHkEnF{Fd@}HjCoFnDwDjK[hIDfHq@bKmCdI}CpDqDpBkDb@wDq@aIkCkJqDeJwD}CS{BfBc@xBLfCv@nAvEbCxFhApGrDfNzNlKtN~CdBhE~@lFRtGT`Kd@dO]fM?tGK`J{HlPmPhGoDnFkC|F?|D?\\bA",
+ "shape_match": "edge_walk",
+ "costing": "auto",
+ "filters": {
+  "attributes": [
+   "edge.names",
+   "edge.length",
+   "edge.speed",
+   "edge.road_class",
+   "edge.begin_shape_index",
+   "edge.end_shape_index",
+   "edge.surface",
+   "edge.unpaved",
+   "edge.bridge",
+   "edge.tunnel",
+   "edge.roundabout",
+   "edge.speed_limit",
+   "edge.use",
+   "edge.way_id",
+   "edge.lane_count",
+   "edge.internal_intersection",
+   "edge.weighted_grade",
+   "edge.max_upward_grade",
+   "edge.max_downward_grade",
+   "edge.mean_elevation",
+   "shape"
+  ],
+  "action": "include"
+ }
+}

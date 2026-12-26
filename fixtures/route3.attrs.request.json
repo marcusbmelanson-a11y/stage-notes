@@ -1,0 +1,31 @@
+{
+ "encoded_polyline": "cr}~oAebazAvFsPmEkCeE}C_DaCeNtXlMzE|FpCjPtLjRlTz]nr@pSt^xNhK`PhChVuAt`A{Rza@mGnX}FpCyArQaEZNp@Fp@OJGfd@`PpK`KaB`HmFxPOx@tA~LpHjUpM``@bKnY_@dF{C|BoHgCaMwKwLoJoIgCwLIsQrB_SRwJI{GiBeGgBcH}AsCfA?pD|BrDfFdFlIdF|U`Ol[tRv`@nUzC`DhCzDg@|CaBrCgDd@aF[eYsGgPkGcFaB}Cp@mArCRfDjBdDpDrGrChGIlJg@dIHtFtBfDpDvAzHz@~JHzHShKq@~JwA~O{HlMsGzL}GbFmAdD?vBhCeAhCsCbEuNlJwJlIiCbB_GvEgHdEsCdDHhCfDR|Cy@~FoExEkBvE]lEHlFdEtF|OtBrOhCjWnAzX~Bbb@?lNkB`Nq@fL\\lBvEdDpDRfDf@nQhCrKp@nIn@fPy@tJg@pLkB|GoAjF]bBnAcBtFsC~BaJ|Co]vNa[~F{AVsJ|AgHHkNmAaKmBwIp@_G|CaC`Do@bDLzBnCVvAmBdAmAbEiCpDSnEbArGrCjFzD~FtFnIrC|GdAxIf@dHF`KdAhKtBnIhGvE|GtB`KtB|KfHlIdIvBrOnDlNtBfIn@fK?zL?`H{DfC_HfCcQr@yCvCbAPfB`@lN?~g@Zb]{E|h@mE~[cCbUwBdWyFpXeHlScDvQwA~Mu@rLaAtNwB~MaD|JcDrKwB~NaBfKeFhLaAzHv@dF`BlDnGvBzFj@xEvBtAbDZ|Gp@dHv@fGxBxI`DdJ`DtJlHlMfLlOxHpHrH`KjEtNdFxPfFbJdJnMrEbM|BlDxCI~AqB?aEnCePx@m]HuQxCgF|B{Id@qIuAqRwDqVeCyImAwGHmDhBcAhBbAvD`KlDbJ|E|OtDpLrBjNn@|NmDvQuArHhB|BnC]vAyF~DiUrBcQbAkWd@gSG{LqCwPo@cDe@aEd@eCxCy@bD`A|BbDxChOlGbWxCrUbD~WlAxPe@pOiBlWaBbTo@`NkAtKo@vJg@fFRjD|Bf@nC{C?iBR}Hn@}ErBoF`KaXrKiU`HaK|BwPnFu[x@mZHiH_BoJHmDjA{BzCSzBbAxCtKGfLdFtQx@~NbA~ZH|[_BrX{C~[uD~j@sB|[c@fW`@zR`GvIzChJbAxQ?tO?vIdArGr@jDfCtHdAzK}DvPuCfOcCxOQhM~ArPhBzMlCpRQbNc@fWzBfJ`ExRzEdNxDxOnGdLxGpG~C~IrCnL`BvTtC`HbCXjCa@hBcC|@aEPqJF{RwAg]cCcVwAiRPmItCkHjKoTrPiXrEwIpBeIdA}NdCsUc@_]?uQj@iRvAi`@bCcf@nD{XnDmNxFqTjHqWfKqUfL_ZzFsSzBsQ^mC|@mBlCmA|B|AlBxHjDpVn@hJ_@tN]zElA|A|B?|A}AjD_@lDNjB|B?|Am@zF}BjCkEhJ}AhHl@jG|BzDjFlC|CLjCjEzDvMjHxHfJzDhKjHvIdOlEdPjD`VxG~YxJz\\zF`Q~FvHjOrItQhJhIlFdElFf@hG_AdE}DdA}C?iCTiB|AqDfDcDdE[nC_@vD`CtbAtEnb@xI``@pQvf@fQb[dUxh@nBbJt@vJaFln@h@vW}@tGeUjg@}MpDcQ{@y[kQoJsBk}@zGiNlHob@`^i]rNeOdSyS|l@cN`wAcGlVwGdn@yUvkAc@|[qQxw@YlGzCxVq@ph@`Gb}@wL]sCyKaZuf@sg@kMgJjCyFtH{CbL}S`_AsD|g@mQ|j@yMyS{BcQaC}DgWsZuH_Dv@agAS_HyD_LkPuHcVkAqQkVoF~JpBpW_Hjw@gA|_@k@fH_GxNcD`VlJzx@|Kja@tJ|HjH`PhG~s@hD`HtH`BpWxSjVrt@r@rF{@|DmG}Bgd@k^aRqGoR\\{EoF_Ush@ai@sb@kTwXaDmGkRyz@[qBy@q@",
+ "shape_match": "edge_walk",
+ "costing": "auto",
+ "filters": {
+  "attributes": [
+   "edge.names",
+   "edge.length",
+   "edge.speed",
+   "edge.road_class",
+   "edge.begin_shape_index",
+   "edge.end_shape_index",
+   "edge.surface",
+   "edge.unpaved",
+   "edge.bridge",
+   "edge.tunnel",
+   "edge.roundabout",
+   "edge.speed_limit",
+   "edge.use",
+   "edge.way_id",
+   "edge.lane_count",
+   "edge.internal_intersection",
+   "edge.weighted_grade",
+   "edge.max_upward_grade",
+   "edge.max_downward_grade",
+   "edge.mean_elevation",
+   "shape"
+  ],
+  "action": "include"
+ }
+}

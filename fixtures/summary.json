@@ -1,0 +1,958 @@
+{
+ "generated_by": "devtools/build/make_fixtures.py",
+ "valhalla_status": {
+  "version": "3.9.3",
+  "tileset_last_modified": 1798268940,
+  "available_actions": [
+   "route",
+   "locate",
+   "sources_to_targets",
+   "optimized_route",
+   "isochrone",
+   "trace_route",
+   "trace_attributes",
+   "height",
+   "transit_available",
+   "expansion",
+   "centroid",
+   "status",
+   "tile"
+  ]
+ },
+ "routes": [
+  {
+   "n": 1,
+   "title": "Ordino to the Arcalís ski area up the CG-3",
+   "legs": 1,
+   "locations": [
+    {
+     "label": "Ordino (place node)",
+     "lat": 42.55615,
+     "lon": 1.53349,
+     "type": "break"
+    },
+    {
+     "label": "Vallnord: Sector Arcalis (ski area node)",
+     "lat": 42.62871,
+     "lon": 1.50061,
+     "type": "break"
+    }
+   ],
+   "snapped": [
+    {
+     "lat": 42.556104,
+     "lon": 1.533047
+    },
+    {
+     "lat": 42.629729,
+     "lon": 1.499768
+    }
+   ],
+   "length_km": 14.357,
+   "time_s": 710.399,
+   "leg_lengths_km": [
+    14.357
+   ],
+   "leg_shape_points": [
+    527
+   ],
+   "maneuvers": 6,
+   "maneuvers_per_leg": [
+    6
+   ],
+   "maneuver_types": {
+    "3": 1,
+    "6": 1,
+    "15": 1,
+    "26": 2,
+    "27": 1
+   },
+   "attrs_variant": "leg shape as returned",
+   "edges": 40,
+   "attrs_shape_points": 527,
+   "attrs_shape_identical_to_request": true,
+   "edge_indexes_tile_returned_shape": true,
+   "sum_edge_length_km": 14.356,
+   "max_abs_diff_edge_length_vs_shape_slice_km": 0.0026,
+   "first_edge": {
+    "way_id": 24493570,
+    "length": 0.036,
+    "source_percent_along": 0.318,
+    "target_percent_along": null,
+    "begin_shape_index": 0,
+    "end_shape_index": 3
+   },
+   "last_edge": {
+    "way_id": 206377994,
+    "length": 0.227,
+    "source_percent_along": null,
+    "target_percent_along": 0.064,
+    "begin_shape_index": 514,
+    "end_shape_index": 526
+   },
+   "surface": {
+    "paved_smooth": 40
+   },
+   "road_class": {
+    "primary": 35,
+    "secondary": 3,
+    "residential": 2
+   },
+   "use": {
+    "road": 39,
+    "turn_channel": 1
+   },
+   "unpaved_edges": 0,
+   "tunnel_edges": 1,
+   "bridge_edges": 5,
+   "roundabout_edges": 3,
+   "internal_intersection_edges": 0,
+   "lane_count": {
+    "1": 40
+   },
+   "speed_limit_values": {
+    "ABSENT": 40
+   },
+   "speed_limit_vs_osm_maxspeed": {
+    "maxspeed_tag_and_speed_limit": 0,
+    "maxspeed_tag_but_no_speed_limit": 0,
+    "no_tag_and_no_speed_limit": 40,
+    "no_tag_but_speed_limit": 0
+   },
+   "speed_limit_zero_edges": 0,
+   "mean_elevation_range_m": [
+    1292,
+    2084
+   ],
+   "weighted_grade_range": [
+    -3.333,
+    10.0
+   ],
+   "max_upward_grade_max": 24,
+   "max_downward_grade_min": -11,
+   "roundabout_maneuvers": [
+    {
+     "leg": 1,
+     "index": 1,
+     "type": 26,
+     "roundabout_exit_count": 1,
+     "begin_shape_index": 6,
+     "end_shape_index": 9,
+     "length_km": 0.01,
+     "instruction": "Enter the roundabout and take the 1st exit.",
+     "prev_type": 3,
+     "next_type": 26
+    },
+    {
+     "leg": 1,
+     "index": 2,
+     "type": 26,
+     "roundabout_exit_count": 1,
+     "begin_shape_index": 9,
+     "end_shape_index": 13,
+     "length_km": 0.021,
+     "instruction": "Enter the roundabout and take the 1st exit onto Travessia d'Ordino/CG-3.",
+     "prev_type": 26,
+     "next_type": 27
+    },
+    {
+     "leg": 1,
+     "index": 3,
+     "type": 27,
+     "roundabout_exit_count": null,
+     "begin_shape_index": 13,
+     "end_shape_index": 503,
+     "length_km": 13.872,
+     "instruction": "Exit the roundabout onto Travessia d'Ordino/CG-3. Continue on CG-3.",
+     "prev_type": 26,
+     "next_type": 15
+    }
+   ],
+   "hazards": [
+    {
+     "id": 9000000000005,
+     "tags": {
+      "traffic_calming": "bump",
+      "mock": "yes",
+      "note": "synthetic Stage Notes test node, not in OpenStreetMap"
+     }
+    },
+    {
+     "id": 9000000000006,
+     "tags": {
+      "traffic_calming": "dip",
+      "mock": "yes",
+      "note": "synthetic Stage Notes test node, not in OpenStreetMap"
+     }
+    },
+    {
+     "id": 9000000000007,
+     "tags": {
+      "highway": "speed_camera",
+      "maxspeed": "60",
+      "mock": "yes",
+      "note": "synthetic Stage Notes test node, not in OpenStreetMap"
+     }
+    },
+    {
+     "id": 9000000000008,
+     "tags": {
+      "barrier": "cattle_grid",
+      "mock": "yes",
+      "note": "synthetic Stage Notes test node, not in OpenStreetMap"
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "title": "Ordino to Canillo over the Coll d'Ordino (CS-340 / CS-240)",
+   "legs": 2,
+   "locations": [
+    {
+     "label": "Ordino (place node)",
+     "lat": 42.55615,
+     "lon": 1.53349,
+     "type": "break"
+    },
+    {
+     "label": "Coll d'Ordino (mountain_pass node, 1970 m)",
+     "lat": 42.5556,
+     "lon": 1.57187,
+     "type": "break_through"
+    },
+    {
+     "label": "Canillo (place node)",
+     "lat": 42.56671,
+     "lon": 1.59803,
+     "type": "break"
+    }
+   ],
+   "snapped": [
+    {
+     "lat": 42.556104,
+     "lon": 1.533047
+    },
+    {
+     "lat": 42.555802,
+     "lon": 1.571446
+    },
+    {
+     "lat": 42.566758,
+     "lon": 1.598025
+    }
+   ],
+   "length_km": 18.927,
+   "time_s": 1167.254,
+   "leg_lengths_km": [
+    9.868,
+    9.059
+   ],
+   "leg_shape_points": [
+    456,
+    407
+   ],
+   "maneuvers": 9,
+   "maneuvers_per_leg": [
+    5,
+    4
+   ],
+   "maneuver_types": {
+    "2": 1,
+    "3": 1,
+    "5": 2,
+    "9": 1,
+    "15": 2,
+    "26": 1,
+    "27": 1
+   },
+   "naive": {
+    "http_status": 400,
+    "error_code": 443,
+    "error": "Exact route match algorithm failed to find path: edge_walk algorithm failed to find exact route match.  Try using shape_match:'walk_or_snap' to fallback to map-matching algorithm",
+    "shape_points": 862
+   },
+   "attrs_variant": "legs concatenated without the via vertices",
+   "walk_or_snap": {
+    "edges": 32,
+    "shape_points": 861,
+    "shape_equals_clean_shape": true,
+    "edges_equal_clean": false,
+    "differing_edge_keys": [
+     "source_percent_along"
+    ]
+   },
+   "joins": [
+    {
+     "via": {
+      "lat": 42.555802,
+      "lon": 1.571446
+     },
+     "copies_at_end_of_leg": 1,
+     "copies_at_start_of_next_leg": 1
+    }
+   ],
+   "edges": 32,
+   "attrs_shape_points": 861,
+   "attrs_shape_identical_to_request": true,
+   "edge_indexes_tile_returned_shape": true,
+   "sum_edge_length_km": 18.927,
+   "max_abs_diff_edge_length_vs_shape_slice_km": 0.004,
+   "first_edge": {
+    "way_id": 24493570,
+    "length": 0.036,
+    "source_percent_along": 0.318,
+    "target_percent_along": null,
+    "begin_shape_index": 0,
+    "end_shape_index": 3
+   },
+   "last_edge": {
+    "way_id": 219555996,
+    "length": 0.016,
+    "source_percent_along": null,
+    "target_percent_along": 0.139,
+    "begin_shape_index": 859,
+    "end_shape_index": 860
+   },
+   "surface": {
+    "paved_smooth": 32
+   },
+   "road_class": {
+    "secondary": 27,
+    "residential": 4,
+    "service_other": 1
+   },
+   "use": {
+    "road": 31,
+    "service_road": 1
+   },
+   "unpaved_edges": 0,
+   "tunnel_edges": 0,
+   "bridge_edges": 2,
+   "roundabout_edges": 4,
+   "internal_intersection_edges": 0,
+   "lane_count": {
+    "1": 32
+   },
+   "speed_limit_values": {
+    "ABSENT": 32
+   },
+   "speed_limit_vs_osm_maxspeed": {
+    "maxspeed_tag_and_speed_limit": 0,
+    "maxspeed_tag_but_no_speed_limit": 0,
+    "no_tag_and_no_speed_limit": 32,
+    "no_tag_but_speed_limit": 0
+   },
+   "speed_limit_zero_edges": 0,
+   "mean_elevation_range_m": [
+    1296,
+    1984
+   ],
+   "weighted_grade_range": [
+    -6.666,
+    11.666
+   ],
+   "max_upward_grade_max": 48,
+   "max_downward_grade_min": -36,
+   "roundabout_maneuvers": [
+    {
+     "leg": 1,
+     "index": 1,
+     "type": 26,
+     "roundabout_exit_count": 2,
+     "begin_shape_index": 6,
+     "end_shape_index": 16,
+     "length_km": 0.036,
+     "instruction": "Enter the roundabout and take the 2nd exit onto Carretera Coll d'Ordino/CS-340.",
+     "prev_type": 3,
+     "next_type": 27
+    },
+    {
+     "leg": 1,
+     "index": 2,
+     "type": 27,
+     "roundabout_exit_count": null,
+     "begin_shape_index": 16,
+     "end_shape_index": 31,
+     "length_km": 0.217,
+     "instruction": "Exit the roundabout onto Carretera Coll d'Ordino/CS-340.",
+     "prev_type": 26,
+     "next_type": 15
+    }
+   ],
+   "hazards": [
+    {
+     "id": 9000000000009,
+     "tags": {
+      "traffic_calming": "choker",
+      "mock": "yes",
+      "note": "synthetic Stage Notes test node, not in OpenStreetMap"
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "title": "Sant Julià de Lòria, Fontaneda road (CS-140), Canòlich (CS-111), dirt track towards the Coll de la Gallina",
+   "legs": 1,
+   "locations": [
+    {
+     "label": "Sant Julià de Lòria (place node)",
+     "lat": 42.46666,
+     "lon": 1.49206,
+     "type": "break"
+    },
+    {
+     "label": "upper end of the CS-111 track (way 32722515)",
+     "lat": 42.45774,
+     "lon": 1.44804,
+     "type": "break"
+    }
+   ],
+   "snapped": [
+    {
+     "lat": 42.46661,
+     "lon": 1.492019
+    },
+    {
+     "lat": 42.457741,
+     "lon": 1.448039
+    }
+   ],
+   "length_km": 12.082,
+   "time_s": 2776.473,
+   "leg_lengths_km": [
+    12.082
+   ],
+   "leg_shape_points": [
+    484
+   ],
+   "maneuvers": 10,
+   "maneuvers_per_leg": [
+    10
+   ],
+   "maneuver_types": {
+    "3": 1,
+    "4": 1,
+    "9": 1,
+    "10": 1,
+    "15": 3,
+    "16": 1,
+    "17": 1,
+    "27": 1
+   },
+   "attrs_variant": "leg shape as returned",
+   "edges": 19,
+   "attrs_shape_points": 484,
+   "attrs_shape_identical_to_request": true,
+   "edge_indexes_tile_returned_shape": true,
+   "sum_edge_length_km": 12.082,
+   "max_abs_diff_edge_length_vs_shape_slice_km": 0.0045,
+   "first_edge": {
+    "way_id": 6247267,
+    "length": 0.026,
+    "source_percent_along": 0.26,
+    "target_percent_along": null,
+    "begin_shape_index": 0,
+    "end_shape_index": 1
+   },
+   "last_edge": {
+    "way_id": 32722515,
+    "length": 3.759,
+    "source_percent_along": null,
+    "target_percent_along": null,
+    "begin_shape_index": 399,
+    "end_shape_index": 483
+   },
+   "surface": {
+    "paved_smooth": 18,
+    "dirt": 1
+   },
+   "road_class": {
+    "secondary": 11,
+    "primary": 7,
+    "service_other": 1
+   },
+   "use": {
+    "road": 15,
+    "ramp": 3,
+    "track": 1
+   },
+   "unpaved_edges": 1,
+   "tunnel_edges": 0,
+   "bridge_edges": 1,
+   "roundabout_edges": 1,
+   "internal_intersection_edges": 0,
+   "lane_count": {
+    "1": 19
+   },
+   "speed_limit_values": {
+    "ABSENT": 12,
+    "60": 4,
+    "30": 2,
+    "70": 1
+   },
+   "speed_limit_vs_osm_maxspeed": {
+    "maxspeed_tag_and_speed_limit": 7,
+    "maxspeed_tag_but_no_speed_limit": 0,
+    "no_tag_and_no_speed_limit": 12,
+    "no_tag_but_speed_limit": 0
+   },
+   "speed_limit_zero_edges": 0,
+   "mean_elevation_range_m": [
+    902,
+    1648
+   ],
+   "weighted_grade_range": [
+    -6.666,
+    11.666
+   ],
+   "max_upward_grade_max": 40,
+   "max_downward_grade_min": -28,
+   "roundabout_maneuvers": [
+    {
+     "leg": 1,
+     "index": 5,
+     "type": 27,
+     "roundabout_exit_count": null,
+     "begin_shape_index": 23,
+     "end_shape_index": 24,
+     "length_km": 0.07,
+     "instruction": "Exit the roundabout.",
+     "prev_type": 17,
+     "next_type": 9
+    }
+   ],
+   "hazards": [
+    {
+     "id": 9000000000010,
+     "tags": {
+      "traffic_calming": "bump",
+      "mock": "yes",
+      "note": "synthetic Stage Notes test node, not in OpenStreetMap"
+     }
+    },
+    {
+     "id": 9000000000011,
+     "tags": {
+      "ford": "yes",
+      "mock": "yes",
+      "note": "synthetic Stage Notes test node, not in OpenStreetMap"
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "title": "Soldeu to Pas de la Casa over the Port d'Envalira pass road (not the tunnel)",
+   "legs": 2,
+   "locations": [
+    {
+     "label": "Soldeu (place node)",
+     "lat": 42.57694,
+     "lon": 1.66717,
+     "type": "break"
+    },
+    {
+     "label": "Port d'Envalira (mountain_pass node, 2408 m)",
+     "lat": 42.54018,
+     "lon": 1.71938,
+     "type": "break_through"
+    },
+    {
+     "label": "Pas de la Casa (town centre)",
+     "lat": 42.5425,
+     "lon": 1.7333,
+     "type": "break"
+    }
+   ],
+   "snapped": [
+    {
+     "lat": 42.577049,
+     "lon": 1.667309
+    },
+    {
+     "lat": 42.540176,
+     "lon": 1.719381
+    },
+    {
+     "lat": 42.542281,
+     "lon": 1.733304
+    }
+   ],
+   "length_km": 13.839,
+   "time_s": 759.002,
+   "leg_lengths_km": [
+    9.268,
+    4.57
+   ],
+   "leg_shape_points": [
+    260,
+    161
+   ],
+   "maneuvers": 10,
+   "maneuvers_per_leg": [
+    6,
+    4
+   ],
+   "maneuver_types": {
+    "1": 1,
+    "2": 1,
+    "4": 1,
+    "6": 1,
+    "11": 1,
+    "15": 1,
+    "16": 1,
+    "24": 1,
+    "26": 1,
+    "27": 1
+   },
+   "naive": {
+    "http_status": 400,
+    "error_code": 443,
+    "error": "Exact route match algorithm failed to find path: edge_walk algorithm failed to find exact route match.  Try using shape_match:'walk_or_snap' to fallback to map-matching algorithm",
+    "shape_points": 420
+   },
+   "attrs_variant": "legs concatenated without the via vertices",
+   "walk_or_snap": {
+    "edges": 44,
+    "shape_points": 419,
+    "shape_equals_clean_shape": true,
+    "edges_equal_clean": true,
+    "differing_edge_keys": []
+   },
+   "joins": [
+    {
+     "via": {
+      "lat": 42.540176,
+      "lon": 1.719381
+     },
+     "copies_at_end_of_leg": 1,
+     "copies_at_start_of_next_leg": 2
+    }
+   ],
+   "edges": 44,
+   "attrs_shape_points": 419,
+   "attrs_shape_identical_to_request": true,
+   "edge_indexes_tile_returned_shape": true,
+   "sum_edge_length_km": 13.838,
+   "max_abs_diff_edge_length_vs_shape_slice_km": 0.0018,
+   "first_edge": {
+    "way_id": 210581739,
+    "length": 0.002,
+    "source_percent_along": 0.978,
+    "target_percent_along": null,
+    "begin_shape_index": 0,
+    "end_shape_index": 1
+   },
+   "last_edge": {
+    "way_id": 6181319,
+    "length": 0.563,
+    "source_percent_along": null,
+    "target_percent_along": 0.928,
+    "begin_shape_index": 401,
+    "end_shape_index": 418
+   },
+   "surface": {
+    "paved_smooth": 44
+   },
+   "road_class": {
+    "primary": 41,
+    "residential": 2,
+    "tertiary": 1
+   },
+   "use": {
+    "road": 44
+   },
+   "unpaved_edges": 0,
+   "tunnel_edges": 0,
+   "bridge_edges": 0,
+   "roundabout_edges": 4,
+   "internal_intersection_edges": 0,
+   "lane_count": {
+    "1": 44
+   },
+   "speed_limit_values": {
+    "90": 19,
+    "30": 11,
+    "50": 5,
+    "60": 5,
+    "ABSENT": 4
+   },
+   "speed_limit_vs_osm_maxspeed": {
+    "maxspeed_tag_and_speed_limit": 40,
+    "maxspeed_tag_but_no_speed_limit": 0,
+    "no_tag_and_no_speed_limit": 4,
+    "no_tag_but_speed_limit": 0
+   },
+   "speed_limit_zero_edges": 0,
+   "mean_elevation_range_m": [
+    1836,
+    2408
+   ],
+   "weighted_grade_range": [
+    -8.333,
+    11.666
+   ],
+   "max_upward_grade_max": 20,
+   "max_downward_grade_min": -24,
+   "roundabout_maneuvers": [
+    {
+     "leg": 1,
+     "index": 3,
+     "type": 26,
+     "roundabout_exit_count": 2,
+     "begin_shape_index": 68,
+     "end_shape_index": 75,
+     "length_km": 0.042,
+     "instruction": "Enter the roundabout and take the 2nd exit onto Port d'Envalira/CG-2.",
+     "prev_type": 24,
+     "next_type": 27
+    },
+    {
+     "leg": 1,
+     "index": 4,
+     "type": 27,
+     "roundabout_exit_count": null,
+     "begin_shape_index": 75,
+     "end_shape_index": 259,
+     "length_km": 5.436,
+     "instruction": "Exit the roundabout onto Port d'Envalira/CG-2.",
+     "prev_type": 26,
+     "next_type": 4
+    }
+   ],
+   "hazards": [
+    {
+     "id": 9000000000012,
+     "tags": {
+      "railway": "level_crossing",
+      "mock": "yes",
+      "note": "synthetic Stage Notes test node, not in OpenStreetMap"
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "title": "Urban: Santa Coloma to les Escaldes through Andorra la Vella (three roundabouts)",
+   "legs": 1,
+   "locations": [
+    {
+     "label": "Santa Coloma (place node)",
+     "lat": 42.49837,
+     "lon": 1.50596,
+     "type": "break"
+    },
+    {
+     "label": "les Escaldes (place node)",
+     "lat": 42.509,
+     "lon": 1.54041,
+     "type": "break"
+    }
+   ],
+   "snapped": [
+    {
+     "lat": 42.49882,
+     "lon": 1.50555
+    },
+    {
+     "lat": 42.509031,
+     "lon": 1.540812
+    }
+   ],
+   "length_km": 3.708,
+   "time_s": 231.309,
+   "leg_lengths_km": [
+    3.708
+   ],
+   "leg_shape_points": [
+    128
+   ],
+   "maneuvers": 12,
+   "maneuvers_per_leg": [
+    12
+   ],
+   "maneuver_types": {
+    "2": 1,
+    "5": 1,
+    "10": 2,
+    "15": 1,
+    "24": 1,
+    "26": 3,
+    "27": 3
+   },
+   "attrs_variant": "leg shape as returned",
+   "edges": 46,
+   "attrs_shape_points": 128,
+   "attrs_shape_identical_to_request": true,
+   "edge_indexes_tile_returned_shape": true,
+   "sum_edge_length_km": 3.708,
+   "max_abs_diff_edge_length_vs_shape_slice_km": 0.0007,
+   "first_edge": {
+    "way_id": 24714743,
+    "length": 0.083,
+    "source_percent_along": 0.734,
+    "target_percent_along": null,
+    "begin_shape_index": 0,
+    "end_shape_index": 1
+   },
+   "last_edge": {
+    "way_id": 25569755,
+    "length": 0.031,
+    "source_percent_along": null,
+    "target_percent_along": 0.46,
+    "begin_shape_index": 126,
+    "end_shape_index": 127
+   },
+   "surface": {
+    "paved_smooth": 46
+   },
+   "road_class": {
+    "secondary": 23,
+    "primary": 23
+   },
+   "use": {
+    "road": 46
+   },
+   "unpaved_edges": 0,
+   "tunnel_edges": 1,
+   "bridge_edges": 1,
+   "roundabout_edges": 8,
+   "internal_intersection_edges": 1,
+   "lane_count": {
+    "1": 46
+   },
+   "speed_limit_values": {
+    "ABSENT": 39,
+    "50": 7
+   },
+   "speed_limit_vs_osm_maxspeed": {
+    "maxspeed_tag_and_speed_limit": 7,
+    "maxspeed_tag_but_no_speed_limit": 0,
+    "no_tag_and_no_speed_limit": 39,
+    "no_tag_but_speed_limit": 0
+   },
+   "speed_limit_zero_edges": 0,
+   "mean_elevation_range_m": [
+    984,
+    1060
+   ],
+   "weighted_grade_range": [
+    -3.333,
+    6.666
+   ],
+   "max_upward_grade_max": 12,
+   "max_downward_grade_min": -9,
+   "roundabout_maneuvers": [
+    {
+     "leg": 1,
+     "index": 3,
+     "type": 26,
+     "roundabout_exit_count": 2,
+     "begin_shape_index": 34,
+     "end_shape_index": 43,
+     "length_km": 0.037,
+     "instruction": "Enter the roundabout and take the 2nd exit.",
+     "prev_type": 15,
+     "next_type": 27
+    },
+    {
+     "leg": 1,
+     "index": 4,
+     "type": 27,
+     "roundabout_exit_count": null,
+     "begin_shape_index": 43,
+     "end_shape_index": 52,
+     "length_km": 0.282,
+     "instruction": "Exit the roundabout.",
+     "prev_type": 26,
+     "next_type": 26
+    },
+    {
+     "leg": 1,
+     "index": 5,
+     "type": 26,
+     "roundabout_exit_count": 2,
+     "begin_shape_index": 52,
+     "end_shape_index": 60,
+     "length_km": 0.03,
+     "instruction": "Enter the roundabout and take the 2nd exit onto Avinguda Prat de la Creu/CG3a.",
+     "prev_type": 27,
+     "next_type": 27
+    },
+    {
+     "leg": 1,
+     "index": 6,
+     "type": 27,
+     "roundabout_exit_count": null,
+     "begin_shape_index": 60,
+     "end_shape_index": 82,
+     "length_km": 0.926,
+     "instruction": "Exit the roundabout onto Avinguda Prat de la Creu/CG3a.",
+     "prev_type": 26,
+     "next_type": 24
+    },
+    {
+     "leg": 1,
+     "index": 8,
+     "type": 26,
+     "roundabout_exit_count": 1,
+     "begin_shape_index": 103,
+     "end_shape_index": 111,
+     "length_km": 0.017,
+     "instruction": "Enter the roundabout and take the 1st exit onto Carrer Josep Viladomat.",
+     "prev_type": 24,
+     "next_type": 27
+    },
+    {
+     "leg": 1,
+     "index": 9,
+     "type": 27,
+     "roundabout_exit_count": null,
+     "begin_shape_index": 111,
+     "end_shape_index": 121,
+     "length_km": 0.405,
+     "instruction": "Exit the roundabout onto Carrer Josep Viladomat.",
+     "prev_type": 26,
+     "next_type": 10
+    }
+   ],
+   "hazards": [
+    {
+     "id": 9000000000001,
+     "tags": {
+      "traffic_calming": "bump",
+      "mock": "yes",
+      "note": "synthetic Stage Notes test node, not in OpenStreetMap"
+     }
+    },
+    {
+     "id": 9000000000002,
+     "tags": {
+      "traffic_calming": "bump",
+      "mock": "yes",
+      "note": "synthetic Stage Notes test node, not in OpenStreetMap"
+     }
+    },
+    {
+     "id": 9000000000003,
+     "tags": {
+      "highway": "speed_camera",
+      "maxspeed": "50",
+      "mock": "yes",
+      "note": "synthetic Stage Notes test node, not in OpenStreetMap"
+     }
+    },
+    {
+     "id": 9000000000004,
+     "tags": {
+      "traffic_calming": "chicane",
+      "mock": "yes",
+      "note": "synthetic Stage Notes test node, not in OpenStreetMap"
+     }
+    }
+   ]
+  }
+ ]
+}

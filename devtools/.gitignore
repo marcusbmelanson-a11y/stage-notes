@@ -1,0 +1,9 @@
+# runtime files
+server.log
+server.out
+server.pid
+valhalla.log
+__pycache__/
+# big, rebuildable (build/rebuild_all.sh)
+data/fonts/
+data/elevation/

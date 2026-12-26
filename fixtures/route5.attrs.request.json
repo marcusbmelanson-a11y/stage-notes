@@ -1,0 +1,31 @@
+{
+ "encoded_polyline": "go|`pA{o{zA_Yqs@{l@__B}@eCeFuNiCsHeB_FgMe_@ya@uiA}@eC_Hw]yNka@wz@qqA}U_\\qJqLaBsBwPqGeUoUoVsZqU}VtAsG@qDmB}ByJ_CiKaLkIqNyGyMu@oQdAyKuMsX{DmTqBw_@p@aVp@oFAoEfAFbAUz@w@d@cAV}AE{Ba@wA]k@sA{@FoUcDw_@wCkZiGa^aHwXyFmToCkK{H}SoBkDr@u@b@gAP{AGeBYkAe@w@kAu@aAG{Jmm@oKqp@sKcbAuGs^aBqR]iG}Doy@oDu|@{Bii@yAeHmAwByTeSgEaEaYu^kAcEmPg\\iT}k@eD_Lq@aB}U}x@}@kDeCoH{E_OkD{QaAuNe@gNs@mJgAmIaB}Gw@cEuM{[ga@in@gI{L}Ra\\aCsH{H}SiAcBiAeAmVeQaBsAyFmGuAeBgDmDZO`@o@No@D_AK}@K]a@m@YQjBiIrAwC|AqFhX_z@~Gg^vJks@hCyOzDsTtNej@`Lu_@rKbHxOhF|XlJhHF~NHnPmA",
+ "shape_match": "edge_walk",
+ "costing": "auto",
+ "filters": {
+  "attributes": [
+   "edge.names",
+   "edge.length",
+   "edge.speed",
+   "edge.road_class",
+   "edge.begin_shape_index",
+   "edge.end_shape_index",
+   "edge.surface",
+   "edge.unpaved",
+   "edge.bridge",
+   "edge.tunnel",
+   "edge.roundabout",
+   "edge.speed_limit",
+   "edge.use",
+   "edge.way_id",
+   "edge.lane_count",
+   "edge.internal_intersection",
+   "edge.weighted_grade",
+   "edge.max_upward_grade",
+   "edge.max_downward_grade",
+   "edge.mean_elevation",
+   "shape"
+  ],
+  "action": "include"
+ }
+}

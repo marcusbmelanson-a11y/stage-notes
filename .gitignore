@@ -1,0 +1,22 @@
+# built site and local scratch
+/dist/
+/out/
+/scratch/
+node_modules/
+__pycache__/
+*.pyc
+
+# voice build tooling (models are downloaded by voice/make_voice.py)
+/voice/.venv/
+/voice/models/
+/voice/work/
+/voice/auditions/
+
+# local test bed data and logs (rebuilt by devtools/build/rebuild_all.sh)
+/devtools/data/
+/devtools/tilemaker/
+/devtools/*.log
+/devtools/server.out
+/devtools/server.pid
+/test/qa/shots/
+/test/qa/snapshot/

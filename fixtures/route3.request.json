@@ -1,0 +1,20 @@
+{
+ "locations": [
+  {
+   "lat": 42.46666,
+   "lon": 1.49206,
+   "type": "break"
+  },
+  {
+   "lat": 42.45774,
+   "lon": 1.44804,
+   "type": "break"
+  }
+ ],
+ "costing": "auto",
+ "units": "kilometers",
+ "directions_options": {
+  "units": "kilometers",
+  "language": "en-US"
+ }
+}
