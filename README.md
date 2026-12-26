@@ -32,6 +32,12 @@ to run it full screen like an app.
   grades tighter than it is. The error leans that way on purpose.
 - A corner that tightens is called by the grade of its entry ("Right 5 tightens"), and coloured and counted by
   its tightest part.
+- iPhone, Home Screen app: iOS can leave a strip at the bottom of the screen that no web page can draw on
+  (WebKit bugs 313800 and 237961). Stage Notes colours that strip like the panel above it and measures the page
+  again after the keyboard closes or the app comes back, which restores the height on the iOS versions where
+  that works.
+- Something not working? Settings, About, "Show diagnostic log" puts errors, network answers and spoken calls
+  on screen. In a browser, adding `?debug=1` to the address does the same.
 - Free roam guesses which road you will follow. Before a turn-off it may call the corners of the through road,
   and it is weaker in town.
 

@@ -133,6 +133,7 @@
     const t = themeNow();
     if (app.dataset.theme === t && !first) return;
     app.dataset.theme = t;
+    document.documentElement.dataset.theme = t; // the page background follows the theme too
     readCss();
     if (map && !first) { map.setStyle(MS.buildStyle(t, Api.CFG)); map.once('styledata', () => { pushRoute(); pushOverlay(); applyLayerVisibility(); pushTrail(); }); }
   }
@@ -431,9 +432,9 @@
   })();
 
   function pointsRow() {
-    let h = '<div class="points">';
+    let h = '<div class="points"><div class="pts">';
     S.points.forEach((p, i) => { h += '<span class="pt"><b>' + pointLabel(i) + '</b><span>' + esc(p.name || (i === 0 ? 'Start' : i === S.points.length - 1 ? 'Finish' : 'Stop ' + i)) + '</span><button data-del="' + i + '" aria-label="Remove">' + icon('close') + '</button></span>'; });
-    h += '<span class="pt-tools">' + (S.points.length > 1 ? '<button class="iconbtn" data-act="reverse" aria-label="Reverse direction">' + icon('swap') + '</button>' : '') +
+    h += '</div><span class="pt-tools">' + (S.points.length > 1 ? '<button class="iconbtn" data-act="reverse" aria-label="Reverse direction">' + icon('swap') + '</button>' : '') +
       '<button class="iconbtn" data-act="undo" aria-label="Remove last point">' + icon('undo') + '</button><button class="iconbtn" data-act="clear" aria-label="Clear route">' + icon('trash') + '</button></span></div>';
     return h;
   }
@@ -707,12 +708,14 @@
       '<h3>Routes</h3>' +
       '<div class="field"><span>Prefer back roads<small>Keeps routes off motorways and toll roads where it can.</small></span>' + sw('backRoads') + '</div>' +
       '<h3>About</h3>' +
-      '<p class="fine">Stage Notes ' + E.VERSION + '. It works out pace notes from OpenStreetMap geometry. Notes can be wrong or missing, and they describe the shape of the road, not grip, traffic or the legal limit. Set up before you move and keep your eyes on the road.</p>' +
+      '<div class="field"><span>Show diagnostic log<small>Puts a small log of errors, network answers and spoken calls at the top of the screen. Useful to screenshot when something goes wrong.</small></span><button class="switch" role="switch" id="dbgSwitch" aria-checked="' + !!self.SNDebug + '" aria-label="Show diagnostic log"></button></div>' +
+      '<p class="fine">Stage Notes ' + E.VERSION + (self.SN_BUILT && !/^__/.test(self.SN_BUILT) ? ', built ' + esc(self.SN_BUILT) : '') + '. It works out pace notes from OpenStreetMap geometry. Notes can be wrong or missing, and they describe the shape of the road, not grip, traffic or the legal limit. Set up before you move and keep your eyes on the road.</p>' +
       '<p class="fine">Map data &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Map tiles by <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> and <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a>. Routing by <a href="https://github.com/valhalla/valhalla" target="_blank" rel="noopener">Valhalla</a>, hosted by FOSSGIS. Hazards through the <a href="https://overpass-api.de" target="_blank" rel="noopener">Overpass API</a>. Search by <a href="https://photon.komoot.io" target="_blank" rel="noopener">Photon</a>. Weather by <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a>. Map drawn with MapLibre GL JS. Typeface: Overpass.</p>';
     const body = openPanel('Settings', h);
     const scroll = body.scrollTop;
     body.addEventListener('click', (e) => {
       const sb = e.target.closest('[data-seg] button'), swb = e.target.closest('[data-sw]');
+      if (e.target.closest('#dbgSwitch')) { try { if (self.SNDebug) localStorage.removeItem('sn.debug'); else localStorage.setItem('sn.debug', '1'); } catch (err) { /* private mode */ } location.replace(location.pathname); return; }
       if (sb) { const key = sb.parentNode.dataset.seg; let v = sb.dataset.v; if (key === 'lead') v = +v; settings[key] = v; settingChanged(key); const st = body.scrollTop; openSettings(); $('panel').querySelector('.panel-body').scrollTop = st; }
       else if (swb) { const key = swb.dataset.sw; settings[key] = !settings[key]; swb.setAttribute('aria-checked', String(settings[key])); settingChanged(key); }
       else if (e.target.closest('#testVoice')) { Voice.unlock(); Voice.stop(); Voice.say([{ t: 'd', m: 100 }, { t: 'c', dir: 'L', g: 4, mods: ['t'] }, { t: 'k', w: 'into' }, { t: 'c', dir: 'R', g: 5, mods: [] }]); }
@@ -1109,6 +1112,38 @@
     if (document.visibilityState === 'visible' && D.kind) { Voice.resume(); if (!D.wake) requestWake(); D.lastFixAt = Date.now(); }
   });
   self.addEventListener('resize', () => { if (S.mode === 'plan') setDetent(S.detent); });
+
+  // ------------------------------------------------------------------ iPhone Home Screen height
+  // A Home Screen web app on an iPhone can start, or come back from the keyboard or from another app, a status
+  // bar short of the full screen, with a strip at the bottom that no layout can reach (WebKit bugs 313800 and
+  // 237961). Two things are done about it. The page background matches the panel above the strip (see the
+  // stylesheet), so the strip reads as part of the panel. And the page is measured again at the moments the height
+  // goes missing, which wins it back on the iOS versions where that works.
+  const iosApp = navigator.standalone === true;
+  let healFails = 0, healTimer = null;
+  function fullHeight() { const sc = self.screen || {}, a = sc.width || 0, b = sc.height || 0; return innerWidth > innerHeight ? Math.min(a, b) : Math.max(a, b); }
+  function heightShort() { const full = fullHeight(); return full > 0 && innerHeight < full - 4; }
+  function healViewport(why) {
+    if (!iosApp || healFails >= 3 || !heightShort()) return;
+    const el = document.activeElement;
+    if (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return; // the keyboard is up: not now
+    const before = innerHeight, keep = [$('sheetBody'), $('panel').querySelector('.panel-body')].filter(Boolean).map((n) => [n, n.scrollTop]);
+    app.style.display = 'none'; void app.offsetHeight; app.style.display = '';
+    keep.forEach((k) => { k[0].scrollTop = k[1]; });
+    if (map) map.resize();
+    setTimeout(() => {
+      if (heightShort()) healFails++; else healFails = 0;
+      dbg('height after ' + why + ': ' + before + ' -> ' + innerHeight + ' of ' + fullHeight());
+      if (S.mode === 'plan') setDetent(S.detent); else app.style.setProperty('--map-bottom', $('bar').offsetHeight + 'px');
+      if (map) map.resize();
+    }, 80);
+  }
+  function healSoon(why, ms) { if (!iosApp) return; clearTimeout(healTimer); healTimer = setTimeout(() => healViewport(why), ms); }
+  $('q').addEventListener('blur', () => healSoon('keyboard', 220));
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') healSoon('return', 400); });
+  self.addEventListener('resize', () => healSoon('resize', 500));
+  self.addEventListener('orientationchange', () => healSoon('turn', 700));
+  healSoon('start', 900);
 
   // speaking indicator
   Voice.on((type) => { if (type === 'start') $('call').classList.add('speaking'); else if (type === 'end' || type === 'drop') $('call').classList.remove('speaking'); });
