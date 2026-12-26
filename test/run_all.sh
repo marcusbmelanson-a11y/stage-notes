@@ -15,6 +15,7 @@ if curl -s -m 3 --noproxy '*' http://127.0.0.1:8787/health > /dev/null; then
   TAILN=14 run "browser: drive with GPS, reroute, signal loss" python3 test/e2e_gps.py
   TAILN=12 run "browser: free roam" python3 test/e2e_roam.py 8000 60
   TAILN=1 run "browser: lap that ends where it starts" python3 test/e2e_loop.py
+  TAILN=1 run "browser: no map (WebGL off)" python3 test/e2e_nomap.py
 else
   echo "mock services not running: browser tests skipped (devtools/start.sh)"
 fi

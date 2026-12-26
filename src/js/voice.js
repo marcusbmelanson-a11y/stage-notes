@@ -147,6 +147,7 @@
     if (!item) return;
     busy = true; current = item;
     const words = E.render(item.tokens, { style: o.style, unit: o.unit });
+    if (root.SNDebug) root.SNDebug.log('SAY ' + words.text);
     item.words = words;
     emit('start', item);
     if (o.muted || !words.text) { setTimeout(finish, 0); return; }

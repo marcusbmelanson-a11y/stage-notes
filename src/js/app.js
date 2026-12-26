@@ -117,6 +117,8 @@
   };
   const app = $('app');
   let map, markers = [], locMarker = null, puck = null, scrubMarker = null;
+  let noMap = false; // true when this browser cannot draw the map (no WebGL): everything else still works
+  const dbg = (msg) => { if (self.SNDebug) self.SNDebug.log(msg); };
 
   // ------------------------------------------------------------------ theme
   const darkQuery = self.matchMedia ? self.matchMedia('(prefers-color-scheme: dark)') : null;
@@ -160,11 +162,22 @@
   // ------------------------------------------------------------------ map
   function initMap() {
     const view = store.get('sn.view', null);
-    map = new maplibregl.Map({
-      container: 'map', style: MS.buildStyle(themeNow(), Api.CFG),
-      center: view ? [view.lon, view.lat] : [8, 30], zoom: view ? view.zoom : 1.4,
-      attributionControl: false, dragRotate: false, pitchWithRotate: false, maxPitch: 62, fadeDuration: 0, renderWorldCopies: true
-    });
+    try {
+      map = new maplibregl.Map({
+        container: 'map', style: MS.buildStyle(themeNow(), Api.CFG),
+        center: view ? [view.lon, view.lat] : [8, 30], zoom: view ? view.zoom : 1.4,
+        attributionControl: false, dragRotate: false, pitchWithRotate: false, maxPitch: 62, fadeDuration: 0, renderWorldCopies: true
+      });
+    } catch (err) {
+      // No WebGL (an old browser, or Lockdown Mode on an iPhone). Routes then come from search, and the road book,
+      // Preview and Drive work from the notes alone.
+      noMap = true; app.classList.add('nomap'); map = blankMap(); self.__snMap = map;
+      dbg('map could not start: ' + (err && err.message));
+      const d = document.createElement('div'); d.className = 'nomap-note';
+      d.innerHTML = '<b>The map cannot be drawn in this browser.</b><p>Search for the start and the finish instead. The notes, the road book, Preview and Drive work as usual.</p>';
+      $('map').appendChild(d);
+      return;
+    }
     map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left');
     setTimeout(collapseAttribution, 6000);
     map.touchZoomRotate.disableRotation();
@@ -179,6 +192,20 @@
     map.on('dragstart', (e) => { if (S.mode !== 'plan' && e.originalEvent) setFollow(false); });
     map.on('load', () => { pushRoute(); applyLayerVisibility(); });
     self.__snMap = map;
+  }
+  /** Stands in for the map where it cannot be drawn: every call on it does nothing and returns itself. */
+  function blankMap() {
+    const hole = new Proxy(function () {}, {
+      get(t, k) { return k === Symbol.toPrimitive ? () => 0 : k === 'then' ? undefined : hole; },
+      apply() { return hole; }
+    });
+    return hole;
+  }
+  /** A map marker, or a stand-in that does nothing when there is no map. */
+  function marker(opts) {
+    if (!noMap) return new maplibregl.Marker(opts);
+    const m = { _map: null, setLngLat: () => m, addTo: () => { m._map = map; return m; }, remove: () => { m._map = null; return m; }, setRotation: () => m, setDraggable: () => m, on: () => m, getLngLat: () => ({ lat: 0, lng: 0 }) };
+    return m;
   }
   /** Fold the map credits down to their "i" button (they stay one tap away). */
   function collapseAttribution() {
@@ -226,7 +253,7 @@
     markers.forEach((m) => m.remove()); markers = [];
     if (S.mode !== 'plan' && S.mode !== 'preview' && S.mode !== 'drive') return;
     S.points.forEach((p, i) => {
-      const m = new maplibregl.Marker({ element: wpEl(pointLabel(i), i === 0 ? 'start' : ''), draggable: S.mode === 'plan', anchor: 'bottom' }).setLngLat([p.lon, p.lat]).addTo(map);
+      const m = marker({ element: wpEl(pointLabel(i), i === 0 ? 'start' : ''), draggable: S.mode === 'plan', anchor: 'bottom' }).setLngLat([p.lon, p.lat]).addTo(map);
       m.on('dragend', () => { const ll = m.getLngLat(); S.points[i] = { lat: ll.lat, lon: ll.lng }; pointsChanged(); });
       markers.push(m);
     });
@@ -268,7 +295,7 @@
     try {
       const fix = await Geo.once();
       S.myLoc = fix;
-      if (!locMarker) { const d = document.createElement('div'); d.className = 'dot'; locMarker = new maplibregl.Marker({ element: d }).setLngLat([fix.lon, fix.lat]).addTo(map); }
+      if (!locMarker) { const d = document.createElement('div'); d.className = 'dot'; locMarker = marker({ element: d }).setLngLat([fix.lon, fix.lat]).addTo(map); }
       else locMarker.setLngLat([fix.lon, fix.lat]);
       if (fly !== false) map.easeTo({ center: [fix.lon, fix.lat], zoom: Math.max(map.getZoom(), 13.5), duration: 600 });
       return fix;
@@ -344,6 +371,7 @@
     if (!S.input) { S.route = null; pushRoute(); return; }
     S.route = E.analyzeRoute(S.input, { notes: noteOptions() });
     pushRoute();
+    if (self.SNDebug) { const r = S.route, sm = r.summary; dbg('route ' + (r.length / 1000).toFixed(2) + ' km, ' + sm.corners + ' corners, ' + r.notes.length + ' notes, ' + (S.input.edges ? S.input.edges.length : 0) + ' edges, ' + (S.input.hazards ? S.input.hazards.length : 0) + ' hazards, ' + (S.input.maneuvers ? S.input.maneuvers.length : 0) + ' turns'); }
   }
   function saveSession() {
     if (!S.input || S.points.length < 2) { store.del('sn.session'); return; }
@@ -414,11 +442,11 @@
     const r = S.route;
     let h = '';
     if (!S.points.length) {
-      h = '<div class="hint" data-peek><h2>Where are you driving?</h2><p>Tap the map to set the start, then the finish. Tap again to add stops along the way.</p>' +
+      h = '<div class="hint" data-peek><h2>Where are you driving?</h2><p>' + (noMap ? 'Search for the start, then for the finish. Search again to add stops along the way.' : 'Tap the map to set the start, then the finish. Tap again to add stops along the way.') + '</p>' +
         '<div class="row"><button class="btn line" data-act="fromhere">' + icon('locate') + 'From my location</button>' + (self.SNRoam ? '<button class="btn line" data-act="roam">' + icon('roam') + 'Free roam</button>' : '') + '</div>' +
         (standalone() ? '' : '<p class="fine tip">To run it full screen, open the Share menu and choose Add to Home Screen.</p>') + '</div>';
     } else if (S.points.length === 1 || (!r && !S.loading && !S.statusErr)) {
-      h = '<div class="hint" data-peek>' + pointsRow() + '<h2>Now the finish</h2><p>Tap the map where the drive ends, or search for a place.</p></div>';
+      h = '<div class="hint" data-peek>' + pointsRow() + '<h2>Now the finish</h2><p>' + (noMap ? 'Search for the place where the drive ends.' : 'Tap the map where the drive ends, or search for a place.') + '</p></div>';
     } else if (!r) {
       h = '<div data-peek>' + pointsRow() + '<p class="status' + (S.statusErr ? ' err' : '') + '">' + esc(S.status) + '</p>' + (S.statusErr && S.retry ? '<div class="actions"><button class="btn line" data-act="retry">Try again</button></div>' : '') + '</div>';
     } else {
@@ -485,7 +513,7 @@
     const rect = c.getBoundingClientRect();
     const s = clamp((clientX - rect.left) / rect.width, 0, 1) * r.length;
     const p = r.pointAt(s);
-    if (!scrubMarker) { const d = document.createElement('div'); d.className = 'dot'; scrubMarker = new maplibregl.Marker({ element: d }).setLngLat([p.lon, p.lat]).addTo(map); }
+    if (!scrubMarker) { const d = document.createElement('div'); d.className = 'dot'; scrubMarker = marker({ element: d }).setLngLat([p.lon, p.lat]).addTo(map); }
     else scrubMarker.setLngLat([p.lon, p.lat]);
     map.easeTo({ center: [p.lon, p.lat], zoom: Math.max(map.getZoom(), 14.5), offset: openMapOffset(), duration: 0 });
   }
@@ -537,7 +565,7 @@
         const ul = $('results');
         ul.innerHTML = lastResults.length ? lastResults.map((r, i) => '<li><button data-i="' + i + '"><b>' + esc(r.name) + '</b><small>' + esc(r.where) + '</small></button></li>').join('') : '<li class="empty">Nothing found for that. Try a town or a street name.</li>';
         ul.hidden = false;
-      } catch (err) { if (err.name !== 'AbortError') { $('results').innerHTML = '<li class="empty">Search is not answering. You can still tap the map.</li>'; $('results').hidden = false; } }
+      } catch (err) { if (err.name !== 'AbortError') { $('results').innerHTML = '<li class="empty">' + (noMap ? 'Search is not answering. Try again in a moment.' : 'Search is not answering. You can still tap the map.') + '</li>'; $('results').hidden = false; } }
     }, 350);
   });
   $('q').addEventListener('keydown', (e) => { if (e.key === 'Enter' && lastResults.length && !$('results').hidden) pickResult(0); });
@@ -564,6 +592,7 @@
   }
   function scheduleOverlay() { clearTimeout(ovlTimer); ovlTimer = setTimeout(loadOverlay, 700); }
   async function loadOverlay() {
+    if (noMap) return;
     const note = $('layerNote');
     const want = { bumps: S.layers.bumps && map.getZoom() >= 12.5, cameras: S.layers.cameras && map.getZoom() >= 9.5 };
     const tooFar = (S.layers.bumps && !want.bumps) || (S.layers.cameras && !want.cameras);
@@ -610,6 +639,7 @@
   /** Ask the service worker to keep the map tiles along a route. Returns false when that is not possible here. */
   function storeRouteMap(route) {
     try {
+      if (noMap) return false;
       const sw = navigator.serviceWorker && navigator.serviceWorker.controller;
       const src = map.getSource('omt');
       const tmpl = src && src.tiles && src.tiles[0];
@@ -760,7 +790,7 @@
     map.touchZoomRotate.enableRotation();
     Voice.setActive(true);
     requestWake();
-    if (!puck) { const d = document.createElement('div'); d.className = 'puck'; d.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 2.5 20 21l-8-4.2L4 21z"/></svg>'; puck = new maplibregl.Marker({ element: d, rotationAlignment: 'map', pitchAlignment: 'map' }); }
+    if (!puck) { const d = document.createElement('div'); d.className = 'puck'; d.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 2.5 20 21l-8-4.2L4 21z"/></svg>'; puck = marker({ element: d, rotationAlignment: 'map', pitchAlignment: 'map' }); }
     if (kind === 'roam') {
       S.route = null; D.route = null; pushRoute();
       D.roam = self.SNRoam.create({ engine: E, fetchRoads: (b) => Api.roads(b), notes: noteOptions() });
@@ -916,6 +946,7 @@
       }
       // The drive ends at the finish only after real progress along the route, so a loop that finishes where it
       // starts, or a poor first fix near the end, cannot end it at once.
+      if (self.SNDebug && now - (D.lastDbg || 0) > 3000) { D.lastDbg = now; dbg(D.kind + ' s=' + Math.round(s) + '/' + Math.round(route.length) + ' v=' + (D.v * 3.6).toFixed(0) + 'km/h'); }
       const arrived = D.sStart != null && s - D.sStart >= Math.min(100, route.length * 0.3);
       if (D.kind !== 'roam' && !D.finished && arrived && s >= route.length - 12) { D.finished = true; setTimeout(() => finishDrive(), D.kind === 'preview' ? 1500 : 4000); }
     }
