@@ -16,6 +16,8 @@
   let busy = false, current = null, watchdog = null;
   const listeners = new Set();
   let unlocked = false, basePath = 'voice/';
+  // the build stamps a version on the page: a voice table is then never paired with a stored copy of older audio
+  const ver = root.SN_VERSION && !/^__/.test(root.SN_VERSION) ? '?v=' + root.SN_VERSION : '';
 
   function emit(type, detail) { listeners.forEach(fn => { try { fn(type, detail); } catch (e) { /* listener error */ } }); }
 
@@ -62,8 +64,8 @@
     packs[id] = 'loading';
     try {
       const [meta, audio] = await Promise.all([
-        fetch(basePath + 'voice-' + id + '.json').then(r => { if (!r.ok) throw new Error('voice json ' + r.status); return r.json(); }),
-        fetch(basePath + 'voice-' + id + '.mp3').then(r => { if (!r.ok) throw new Error('voice mp3 ' + r.status); return r.arrayBuffer(); })
+        fetch(basePath + 'voice-' + id + '.json' + ver).then(r => { if (!r.ok) throw new Error('voice json ' + r.status); return r.json(); }),
+        fetch(basePath + 'voice-' + id + '.mp3' + ver).then(r => { if (!r.ok) throw new Error('voice mp3 ' + r.status); return r.arrayBuffer(); })
       ]);
       const buffer = await new Promise((res, rej) => {
         const p = ctx.decodeAudioData(audio, res, rej);
