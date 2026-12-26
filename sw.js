@@ -42,7 +42,8 @@ async function appFile(request) {
   const cache = await caches.open(SHELL);
   try {
     const res = await withTimeout(fetch(request), 4000);
-    if (res && res.ok) cache.put(request, res.clone()).catch(() => {});
+    // stored under the plain path: the page asks for "app.js?v=123", and one copy per file is enough
+    if (res && res.ok) { const u = new URL(request.url); cache.put(u.origin + u.pathname, res.clone()).catch(() => {}); }
     return res;
   } catch (err) {
     const hit = (await cache.match(request, { ignoreSearch: true })) || (request.mode === 'navigate' ? await cache.match('index.html') : null);

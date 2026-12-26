@@ -33,5 +33,5 @@
         (err) => { if (err.name !== 'AbortError') log('FETCH FAILED ' + short + ' ' + err.message); throw err; });
     };
   }
-  document.addEventListener('DOMContentLoaded', () => { log('debug on, ' + navigator.userAgent.slice(0, 60)); });
+  document.addEventListener('DOMContentLoaded', () => { log('debug on, build ' + (self.SN_VERSION || '?') + ', ' + navigator.userAgent.slice(0, 50)); });
 })();
