@@ -262,3 +262,10 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
 #app:not([data-mode="plan"]) #toast { top: calc(var(--hud-h, 160px) + 12px); }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
 #toast button { color: inherit; text-decoration: underline; font-weight: 800; margin-left: 10px; pointer-events: auto; }
+
+/* no map (a browser without WebGL): a note where the map would be, and no map-only controls */
+.nomap-note { position: absolute; left: 28px; right: 28px; top: 132px; text-align: center; color: var(--muted); font-size: 15px; line-height: 1.4; }
+.nomap-note b { display: block; color: var(--ink); font-size: 17px; margin-bottom: 6px; }
+.nomap-note p { margin: 0; }
+#app:not([data-mode="plan"]) .nomap-note { display: none; }
+.nomap [aria-label="Map layers"], .nomap [aria-label="Show my location"], .nomap .ribbon-scale span:nth-child(2) { display: none; }
