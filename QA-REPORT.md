@@ -23,12 +23,25 @@ afterwards and every finding below was fixed or accepted. Run them with `node te
 - A corner that tightens is called by its entry grade and coloured by its tightest part.
 - Six of 5840 synthetic single arcs break "bigger radius never grades tighter", all at very coarse sampling.
 
+## Checked on the live site (26 Dec 2026, build 2331852720 and later)
+
+Run from a cloud test browser against https://marcusbmelanson-a11y.github.io/stage-notes/?debug=1 . That browser has
+no WebGL, so this ran in the map-less mode: everything except drawing the map.
+
+- Place search: Photon was unreachable from that browser, the Open-Meteo fallback answered (added because of this).
+- Route Ordino to Canillo: Valhalla route 200 in 0.5 s, trace_attributes 200 in 0.15 s (276 edges, 2 tunnels,
+  6 bridges, 19 roundabouts, speed limits), 16.1 km, 60 corners.
+- Hazards: the first Overpass mirror was unreachable, the second answered 504, the third answered after 10 s with
+  9 hazards (7 cameras). Mirrors are now asked in turn with a head start instead of one after another, and a
+  fourth mirror was added.
+- Weather: Open-Meteo answered 429 to that shared address, and the app carried on without weather.
+- Sound check and preview drive: calls came out in road order with the speed limit sign shown.
+
 ## Still not checked on real hardware
 
 - iPhone audio (silent switch, Bluetooth), GPS and keep-awake.
-- The app against the live public services from its real web address. The request and response formats of
-  Valhalla (route, trace_attributes, errors), OSRM, Overpass, Photon, Open-Meteo and OpenFreeMap were checked by
-  hand from a browser on 26 Dec 2026 and match what the code expects.
+- The map itself on the live site (tiles and fonts from OpenFreeMap). The tile index, a tile and the style were
+  checked separately, and the same style runs against a local copy of the same tile schema in the tests.
 
 ## Test status after the fixes
 

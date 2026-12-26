@@ -15,8 +15,10 @@
     overpass: [
       'https://overpass-api.de/api/interpreter',
       'https://overpass.private.coffee/api/interpreter',
-      'https://maps.mail.ru/osm/tools/overpass/api/interpreter'
+      'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
+      'https://overpass.kumi.systems/api/interpreter'
     ],
+    overpassHedgeMs: 6000,   // a mirror that has not answered after this long gets company from the next one
     photon: 'https://photon.komoot.io',
     geocode: 'https://geocoding-api.open-meteo.com',
     meteo: 'https://api.open-meteo.com',
@@ -124,20 +126,39 @@
 
   // ---------------------------------------------------------------- Overpass
   let overpassIdx = 0;
-  async function overpass(query, ms, signal) {
-    let lastErr = null;
-    for (let attempt = 0; attempt < CFG.overpass.length; attempt++) {
-      const url = CFG.overpass[(overpassIdx + attempt) % CFG.overpass.length];
-      try {
-        const json = await getJson(url, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' }, body: 'data=' + encodeURIComponent(query) }, ms || 30000, signal);
-        overpassIdx = (overpassIdx + attempt) % CFG.overpass.length;
-        return json;
-      } catch (err) {
-        if (err.name === 'AbortError') throw err;
-        lastErr = err;
-      }
+  /**
+   * Asks the Overpass mirrors, starting with the one that answered last time. A mirror that fails hands over to
+   * the next at once; one that is merely slow gets company after overpassHedgeMs. The first answer wins.
+   */
+  function overpass(query, ms, signal) {
+    const n = CFG.overpass.length;
+    const order = [];
+    for (let k = 0; k < n; k++) order.push((overpassIdx + k) % n);
+    const inner = new AbortController();
+    if (signal) {
+      if (signal.aborted) inner.abort(signal.reason);
+      else signal.addEventListener('abort', () => inner.abort(signal.reason), { once: true });
     }
-    throw lastErr || new Error('Map data service unavailable');
+    return new Promise((resolve, reject) => {
+      let started = 0, failed = 0, settled = false, lastErr = null, timer = null;
+      const finish = (fn, v) => { if (settled) return; settled = true; clearTimeout(timer); fn(v); };
+      const next = () => {
+        if (settled || started >= n) return;
+        const idx = order[started++];
+        clearTimeout(timer);
+        if (started < n) timer = setTimeout(next, CFG.overpassHedgeMs);
+        getJson(CFG.overpass[idx], { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' }, body: 'data=' + encodeURIComponent(query) }, ms || 30000, inner.signal)
+          .then((json) => { if (settled) return; overpassIdx = idx; finish(resolve, json); inner.abort(); },
+            (err) => {
+              if (settled) return;
+              if (signal && signal.aborted) { finish(reject, err); return; }
+              lastErr = err;
+              if (++failed >= n) finish(reject, lastErr || new Error('Map data service unavailable'));
+              else next();
+            });
+      };
+      next();
+    });
   }
 
   const HAZARD_FILTERS = ['[highway=speed_camera]', '[traffic_calming]', '[railway=level_crossing]', '[barrier=cattle_grid]', '[ford]'];
@@ -240,5 +261,5 @@
     };
   }
 
-  root.SNApi = { CFG, route, attributes, hazards, overlay, roads, search, nameOf, weather };
+  root.SNApi = { CFG, route, attributes, overpass, hazards, overlay, roads, search, nameOf, weather };
 })(typeof self !== 'undefined' ? self : this);
