@@ -1,8 +1,11 @@
-/* Stage Notes on-screen log. Add ?debug=1 to the address to see errors, network answers and spoken calls
- * on the page itself: a phone has no console to look at. Does nothing without that flag. */
+/* Stage Notes on-screen log: errors, network answers and spoken calls on the page itself, because a phone has no
+ * console to look at. Switched on in Settings (stored as sn.debug) or by adding ?debug=1 to the address.
+ * Does nothing otherwise. */
 (function () {
   'use strict';
-  if (!/[?&]debug=1/.test(location.search)) return;
+  let on = /[?&]debug=1/.test(location.search);
+  try { if (localStorage.getItem('sn.debug') === '1') on = true; } catch (e) { /* private mode */ }
+  if (!on) return;
   const lines = [];
   let box = null;
   function show() {
@@ -33,5 +36,22 @@
         (err) => { if (err.name !== 'AbortError') log('FETCH FAILED ' + short + ' ' + err.message); throw err; });
     };
   }
-  document.addEventListener('DOMContentLoaded', () => { log('debug on, build ' + (self.SN_VERSION || '?') + ', ' + navigator.userAgent.slice(0, 50)); });
+  const sizes = () => {
+    const sc = self.screen || {}, vv = self.visualViewport;
+    let insets = '';
+    try {
+      const p = document.createElement('div');
+      p.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px) 0';
+      document.body.appendChild(p);
+      const cs = getComputedStyle(p); insets = ', insets ' + parseFloat(cs.paddingTop) + '/' + parseFloat(cs.paddingBottom);
+      p.remove();
+    } catch (e) { /* ignore */ }
+    return 'screen ' + sc.width + 'x' + sc.height + ', page ' + innerWidth + 'x' + innerHeight + (vv ? ', seen ' + Math.round(vv.height) + ' at ' + Math.round(vv.offsetTop) : '') + insets + (navigator.standalone ? ', home screen app' : '');
+  };
+  let sizeTimer = null;
+  self.addEventListener('resize', () => { clearTimeout(sizeTimer); sizeTimer = setTimeout(() => log(sizes()), 400); });
+  document.addEventListener('DOMContentLoaded', () => {
+    log('log on, built ' + (self.SN_BUILT || '?') + ' (' + (self.SN_VERSION || '?') + '), ' + navigator.userAgent.replace(/^Mozilla\/5\.0 \(/, '').slice(0, 44));
+    log(sizes());
+  });
 })();

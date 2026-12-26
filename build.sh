@@ -19,6 +19,6 @@ sed -i -e "s|src=\"js/\([a-z]*\)\.js\"|src=\"js/\1.js?v=$V\"|g" \
   -e "s|href=\"css/app.css\"|href=\"css/app.css?v=$V\"|" \
   -e "s|src=\"vendor/maplibre-gl.js\"|src=\"vendor/maplibre-gl.js?v=$V\"|" \
   -e "s|href=\"vendor/maplibre-gl.css\"|href=\"vendor/maplibre-gl.css?v=$V\"|" \
-  -e "s|__SN_VERSION__|$V|" dist/index.html
+  -e "s|__SN_VERSION__|$V|" -e "s|__SN_BUILT__|$(date -u +'%-d %b %Y, %H:%M UTC')|" dist/index.html
 touch dist/.nojekyll
 echo "built: $(find dist -type f | wc -l) files, $(du -sh dist | cut -f1)"

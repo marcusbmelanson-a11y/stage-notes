@@ -37,6 +37,20 @@ no WebGL, so this ran in the map-less mode: everything except drawing the map.
 - Weather: Open-Meteo answered 429 to that shared address, and the app carried on without weather.
 - Sound check and preview drive: calls came out in road order with the speed limit sign shown.
 
+## First report from a real iPhone (26 Dec 2026)
+
+A screenshot from the owner's iPhone, running as a Home Screen app in the night colours: map, route colours,
+markers, place search (Photon), routing and weather all worked. Two problems showed:
+
+- A light strip at the bottom of the screen, about a status bar high. This is the iOS standalone viewport bug
+  (WebKit 313800, 237961): the page ends short and only the page background paints the strip. The night colours
+  were set on `#app` only, so the strip showed the day background. Now the theme is set on the root element, the
+  page background is the panel colour, and the page is measured again (hide `#app`, reflow, show) after the
+  keyboard closes, on return to the app, on resize and at start. Whether that wins the height back depends on the
+  iOS version; the colour fix does not.
+- With long place names the reverse, undo and clear buttons were pushed out of view. They now stay at the right
+  and the place names scroll beside them.
+
 ## Still not checked on real hardware
 
 - iPhone audio (silent switch, Bluetooth), GPS and keep-awake.
