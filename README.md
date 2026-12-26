@@ -42,7 +42,7 @@ to run it full screen like an app.
 | Map tiles | [OpenFreeMap](https://openfreemap.org) (OpenMapTiles schema) |
 | Routing, surface, speed limits | [Valhalla](https://github.com/valhalla/valhalla), public server hosted by FOSSGIS. Fallback: OSRM demo server |
 | Bumps, cameras, roads for free roam | [Overpass API](https://overpass-api.de) |
-| Place search | [Photon](https://photon.komoot.io) by komoot |
+| Place search | [Photon](https://photon.komoot.io) by komoot. Fallback: the Open-Meteo place index (towns only) |
 | Weather | [Open-Meteo](https://open-meteo.com) |
 
 All map data is © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
