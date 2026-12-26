@@ -18,6 +18,7 @@
       'https://maps.mail.ru/osm/tools/overpass/api/interpreter'
     ],
     photon: 'https://photon.komoot.io',
+    geocode: 'https://geocoding-api.open-meteo.com',
     meteo: 'https://api.open-meteo.com',
     tiles: 'https://tiles.openfreemap.org/planet',
     glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf'
@@ -193,11 +194,20 @@
   async function search(text, near, signal) {
     let url = CFG.photon + '/api/?q=' + encodeURIComponent(text) + '&limit=6&lang=en';
     if (near) url += '&lat=' + near.lat.toFixed(4) + '&lon=' + near.lon.toFixed(4);
-    const json = await getJson(url, null, 9000, signal);
-    return (json.features || []).filter(f => f.geometry && f.geometry.coordinates).map(f => {
-      const l = placeLabel(f.properties || {});
-      return { lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0], name: l.name, where: l.where };
-    });
+    try {
+      const json = await getJson(url, null, 9000, signal);
+      return (json.features || []).filter(f => f.geometry && f.geometry.coordinates).map(f => {
+        const l = placeLabel(f.properties || {});
+        return { lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0], name: l.name, where: l.where };
+      });
+    } catch (err) {
+      if (err.name === 'AbortError' || !CFG.geocode) throw err;
+      // Photon is not answering: fall back to the Open-Meteo place index (towns, villages and passes, no street addresses)
+      const json = await getJson(CFG.geocode + '/v1/search?name=' + encodeURIComponent(text) + '&count=6&language=en&format=json', null, 9000, signal);
+      return (json.results || []).filter(r => r.latitude != null && r.longitude != null).map(r => ({
+        lat: r.latitude, lon: r.longitude, name: r.name, where: [r.admin1 !== r.name ? r.admin1 : null, r.country].filter(Boolean).join(', ')
+      }));
+    }
   }
 
   async function nameOf(lat, lon, signal) {
