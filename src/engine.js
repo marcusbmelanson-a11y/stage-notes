@@ -613,18 +613,21 @@
    * An entry speed for every corner: the speed at which the driven radius asks for the sideways pull the driver
    * has chosen (p.aLat, m/s2), never above the posted limit. Without p the corners carry no speed.
    * p: { aLat, aLoose (on gravel or dirt), capKph (when no limit is known) }
-   * Sets on each corner: vEntry (m/s), limited (true when the limit, not the corner, sets the speed).
+   * Sets on each corner: vEntry (m/s), limited (true when the limit, not the corner, sets the speed), vCap (the
+   * limit or cap applied, m/s) and vFree (m/s): what the bend alone asks for at that same pull, no limit applied.
+   * vFree is a reference figure for the screen only: nothing is spoken from it and no call is timed by it.
    */
   function cornerSpeeds(route, p) {
     route.speedOpt = p || null;
     for (const c of route.corners) {
-      if (!p || !(p.aLat > 0)) { delete c.vEntry; delete c.limited; continue; }
+      if (!p || !(p.aLat > 0)) { delete c.vEntry; delete c.vFree; delete c.vCap; delete c.limited; continue; }
       const cat = route.surfaceAt ? route.surfaceAt((c.s0 + c.s1) / 2) : null;
       const a = (cat === 'gravel' || cat === 'dirt') && p.aLoose > 0 ? Math.min(p.aLat, p.aLoose) : cat === 'rough' ? p.aLat * 0.9 : p.aLat;
       const lim = route.limitAt ? (route.limitAt(c.sApex != null ? c.sApex : c.s0) || route.limitAt(c.s0)) : null;
       const cap = (lim || p.capKph || 80) / 3.6;
       const v = Math.sqrt(a * Math.max(4, c.rEff));
       c.limited = v >= cap; c.limitKnown = !!lim;
+      c.vFree = v; c.vCap = cap;
       c.vEntry = Math.min(v, cap);
     }
   }

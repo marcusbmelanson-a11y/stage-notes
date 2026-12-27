@@ -138,7 +138,13 @@
     }
     h += '<h3>Other apps</h3>' + launchRow() +
       '<div class="field"><span>Shortcut name<small>A Shortcut on your iPhone that opens the apps you drive with. The button above runs it.</small></span><input class="pf-in" id="muShortcut" value="' + esc(cfg.shortcut) + '" autocomplete="off"></div>' +
-      '<p class="fine">A web page cannot start other apps by itself. The Shortcuts app can: make a shortcut that opens your detector\'s app, Waze and Spotify, and under Automation let it run when the phone connects to the car. Stage Notes itself has to be the app in front, or its notes stop.</p>';
+      '<details class="mu-how"><summary>How to make the shortcut</summary><ol class="mu-steps">' +
+      '<li>Tap New shortcut below. In the editor, tap the name at the top, choose Rename and call it <b>' + esc(cfg.shortcut || 'Drive') + '</b>.</li>' +
+      '<li>Add these seven actions, in this order, from the search box at the bottom: <b>Open App</b> (choose your detector\'s app), <b>Wait</b> (3 seconds), <b>Open App</b> (Waze), <b>Wait</b> (2 seconds), <b>Open App</b> (Spotify), <b>Wait</b> (2 seconds), <b>Go to Home Screen</b>. Tap Done.</li>' +
+      '<li>To have the phone run it by itself: in Shortcuts open the Automation tab, tap the plus, choose Bluetooth or CarPlay, pick your car, choose Run Immediately, then pick the shortcut.</li>' +
+      '<li>Unlock the phone as you get in: an iPhone will not open apps while it is locked. When the three apps have opened, tap Stage Notes.</li></ol>' +
+      '<div class="lk-row"><a class="btn line" href="shortcuts://create-shortcut">New shortcut</a></div></details>' +
+      '<p class="fine">A web page cannot start other apps by itself, and an iPhone only accepts shortcut files signed by a Mac or by iCloud, so this one is made by hand, once. Stage Notes itself has to be the app in front, or its notes stop.</p>';
     return h;
   }
   let shown = '';

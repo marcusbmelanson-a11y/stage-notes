@@ -110,6 +110,7 @@ Not checked on real hardware or against the real service:
 - OpenSky from a phone connection.
 - Whether the Shortcut link opens the Shortcuts app from the Home Screen app.
 - Corner speeds against a real car: the numbers come from typical grip figures and map geometry.
+- The steps for making the Shortcut and its Automation were written from Apple's documentation, not run on a phone.
 
 Found on the live site with a route along Gateway Boulevard in Edmonton, and fixed:
 
@@ -124,4 +125,15 @@ Found on the live site with a route along Gateway Boulevard in Edmonton, and fix
 
 Seen on the live site after that: 69 red light cameras read, three of them facing a northbound drive on Gateway
 Boulevard (34 Avenue, Whitemud Drive, 63 Avenue), one road report, corner speeds for a packed snow road at -3 C.
+
+## Reference speeds and the Shortcut steps (27 Dec 2026)
+
+Added: where the posted limit holds a corner's planned speed, the speed of the bend alone (same share of grip, no
+limit applied) is shown beside it as a dashed figure, in the road book, on the drive screen and in the rundown.
+The voice, the call timing and the learning keep to the limit-held speed. Checked: unit checks that the reference
+speed is never below the planned one and that call timing follows the limit-held speed; in the browser, the figure
+in the road book, its switch, the drive screen, and that no spoken speed passes the limit.
+
+A ready-made Shortcut file could not be supplied: an iPhone only imports shortcut files signed by a Mac or by
+iCloud. The free signing service found refuses uploads from other web pages, and this workspace may not reach it.
 

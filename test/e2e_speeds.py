@@ -42,10 +42,19 @@ with sync_playwright() as p:
     R['plan'] = plan
     check('hazards still on their way', 'Checking' in plan['status'] and plan['cams'] == 0, plan['status'])
     check('every corner in the road book has an entry speed', plan['corners'] >= 30 and all(10 <= c[1] <= 80 and c[1] % 5 == 0 for c in plan['chips']), plan['chips'])
+    ref = page.evaluate("""() => ({ rows: [...document.querySelectorAll('#book li')].filter(li => li.querySelector('.spt')).map(li => [+li.querySelector('.spd').textContent, +li.querySelector('.spt').textContent, li.querySelector('.spd').classList.contains('lim')]),
+      key: (document.querySelector('.book-key') || {}).innerText || '' })""")
+    R['reference speeds'] = [ref['rows'][:8], ref['key']]
+    check('where the limit holds a corner, the speed of the bend alone is shown beside it', len(ref['rows']) >= 1 and all(f > v and lim and f % 5 == 0 for v, f, lim in ref['rows']) and 'reference' in ref['key'], [ref['rows'][:8], ref['key']])
     check('the sheet names tyres and road', 'all-season tyres' in plan['line'] and 'road' in plan['line'], plan['line'])
     page.locator('.pf-line').click(); page.wait_for_selector('#pfResult')
     res0 = page.evaluate("document.getElementById('pfResult').innerText")
     check('the panel explains the numbers', re.search(r'Grip about 0\.\d\d', res0) and 'g sideways' in res0 and 'never more than the posted limit' in res0, res0[:300])
+    page.locator('[data-pfsw="theory"]').click(); page.wait_for_timeout(400)
+    off = page.evaluate("({ n: document.querySelectorAll('#book .spt').length, key: !!document.querySelector('.book-key'), res: document.getElementById('pfResult').innerText, saved: JSON.parse(localStorage.getItem('sn.profile')).theory })")
+    page.locator('[data-pfsw="theory"]').click(); page.wait_for_timeout(400)
+    on = page.evaluate("document.querySelectorAll('#book .spt').length")
+    check('the reference speed can be switched off and back on', off['n'] == 0 and not off['key'] and off['saved'] is False and 'dashed figure' not in off['res'] and 'dashed figure' in res0 and on == len(ref['rows']), [off['n'], off['key'], off['saved'], on])
     page.locator('[data-pf="car.year"]').fill('2016'); page.locator('[data-pf="car.make"]').fill('Testmake'); page.locator('[data-pf="car.model"]').fill('Wagon')
     page.locator('[data-pflook="car"]').click(); page.wait_for_selector('[data-pfpick="car"]')
     page.locator('[data-pfpick="car"]').select_option('1'); page.wait_for_timeout(400)
@@ -98,6 +107,25 @@ with sync_playwright() as p:
     check('nothing is called twice after the notes change', not dup and len(corners) >= 3, [dup, end['said']])
     check('corner speed shown on the drive screen', hud and int(hud['text']) % 5 == 0, hud)
     check('corner speed spoken when asked for', any(re.search(r'at \d+', t) for t in end['said']), end['said'])
+    # the drive screen on a dry road: the reference speed sits beside the limit-held one, and is never the one spoken
+    p2 = ctx.new_page(); p2.on('pageerror', lambda e: stacks.append(str(getattr(e, 'stack', e))[:700]))
+    p2.goto(BASE + '/app/index.html'); wait_map(p2)
+    p2.evaluate("localStorage.setItem('sn.profile', JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('sn.profile') || '{}'), {road: 'dry', theory: true, speak: 'always', tyres: {kind: 'all_season', tread: 'good', old: false}})))")
+    p2.reload(); wait_map(p2); build_route(p2, A, B)
+    p2.locator('[data-act=preview]').click(); p2.wait_for_timeout(1500)
+    for i in range(3): p2.locator('#btnPace').click()
+    seen = None
+    for i in range(70):
+        seen = p2.evaluate("(() => { const f = document.getElementById('callFree'), s = document.getElementById('callSpeed'); return f && !f.hidden && !s.hidden ? [+s.textContent, +f.textContent] : null; })()")
+        if seen: break
+        p2.wait_for_timeout(500)
+    if seen: p2.screenshot(path=OUT + '/92-drive-reference.png')
+    p2.wait_for_timeout(6000)
+    said2 = p2.evaluate("window.__spoken.map(x => x.text)")
+    top = max([f for _, f, _ in ref['rows']] or [0]); spoke = [int(m.group(1)) for t in said2 for m in [re.search(r'[Aa]t (\d+)', t)] if m]
+    R['drive screen'] = [seen, spoke[:8]]
+    check('the drive screen shows the reference speed beside the limit-held one', seen and seen[1] > seen[0], seen)
+    check('spoken speeds keep to the limit-held figure', len(spoke) >= 1 and max(spoke) <= 80, [spoke, top])
     errs = [l for l in logs if l[0] in ('pageerror',)]
     check('no script errors', not errs, stacks[:2])
     b.close()

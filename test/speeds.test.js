@@ -74,6 +74,16 @@ const path = E.buildPath(coords);
 const withLimit = E.analyzeRoute({ coords, edges: [{ s0: 0, s1: 700, surface: 'paved', limit: 30 }, { s0: 700, s1: 1100, surface: 'gravel', limit: 60 }, { s0: 1100, s1: path.length, surface: 'paved', limit: 60 }] }, { speeds: { aLat: 3.2, aLoose: 1.8, capKph: 80 } });
 ok(near(withLimit.corners[0].vEntry, 30 / 3.6, 1e-9) && withLimit.corners[0].limited && withLimit.corners[0].limitKnown, 'never above the posted limit');
 ok(near(withLimit.corners[1].vEntry, Math.sqrt(1.8 * withLimit.corners[1].rEff), 1e-9), 'slower on gravel');
+{ const h = withLimit.corners[0];
+  ok(h.vFree > h.vEntry && near(h.vFree, Math.sqrt(3.2 * Math.max(4, h.rEff)), 1e-9) && near(h.vCap, 30 / 3.6, 1e-9), 'the bend\'s own speed is kept beside the limit-held one: ' + (h.vFree * 3.6).toFixed(0) + ' against 30');
+  ok(r.corners.concat(withLimit.corners).every((c) => c.vFree >= c.vEntry - 1e-9 && (c.limited ? c.vFree >= c.vCap - 1e-9 : near(c.vFree, c.vEntry, 1e-9))), 'the reference speed is never below the planned one, and equals it where the bend sets the speed');
+  ok(plain.corners.every((c) => c.vFree === undefined && c.vCap === undefined), 'no profile, no reference speed');
+  // the voice and the call timing keep to the limit-held speed
+  const mk = (rt) => E.createScheduler(rt, { lead: 1, brake: 2.5 });
+  const n0 = withLimit.notes.find((n) => n.corner === h), nr = r.notes.find((n) => n.corner === r.corners[0]), v = 60 / 3.6;
+  const held = n0 && mk(withLimit).leadFor(n0, v), open = nr && mk(r).leadFor(nr, v);
+  ok(n0 && nr && near(r.corners[0].rEff, h.rEff, 1e-6) && held > open + 5 && near(held, v * 2.8 + (v * v - h.vEntry * h.vEntry) / 5, 1e-6),
+    'calls are timed to the limit-held speed, not the reference one: ' + [held, open].map((x) => (x || 0).toFixed(0) + ' m').join(' with the limit, ') + ' without'); }
 
 // --- call timing
 const sched = E.createScheduler(r, { lead: 6.5, brake: 2.5 });

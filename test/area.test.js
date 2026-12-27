@@ -69,6 +69,13 @@ ok(/7fnd-72gr\.json/.test(u.isd) && /qytp-zt97/.test(u.tickets) && /month_end_da
   const ctx = { n: nums, w: { tempC: 12, gustKph: 62 }, dist: (x) => (x / 1000).toFixed(1) + ' km', speed: (v) => Math.floor(v * 3.6 / 5) * 5 + ' km/h', limit: (k) => String(k), temp: (c) => Math.round(c) + '\u00b0C', region: { edm: true, ab: true }, state: 'ok', corners: route.corners.length, length: route.length };
   const b = A.brief(m, ctx), all = b.sections.map((s) => s.title + ': ' + s.lines.join(' ')).join('\n');
   ok(b.sections.map((s) => s.title).join() === 'Road today,The road,Cameras and enforcement,Road reports', 'four parts');
+  { // the same road under a 20 limit: the limit, not the bends, now sets every planned speed
+    const slow = E.analyzeRoute({ coords, hazards: hz, edges: [{ s0: 0, s1: path.length, surface: 'paved', limit: 20 }] }, { speeds: { aLat: nums.aLat, aLoose: nums.aLoose, capKph: 80 } });
+    const m2 = A.along(E, slow, area, {}), heldN = slow.corners.filter((c) => c.limited && c.vFree > c.vCap * 1.05).length;
+    const withRef = A.brief(m2, Object.assign({}, ctx, { theory: true })), road = withRef.sections[1].lines.join(' '), without = A.brief(m2, ctx).sections[1].lines.join(' ');
+    ok(heldN >= 1 && m2.held.n === heldN && m2.held.top.free > m2.held.top.cap && m2.held.top.known && m.held.n === 0, 'corners held to the limit are counted: ' + heldN);
+    ok(new RegExp(heldN + ' corners? (is|are) held to the limit, not the bend\\. For reference.*widest gap is \\d+ km/h where the limit is 20, \\d').test(road) && !/held to the limit/.test(without) && !/held to the limit/.test(all), 'the rundown gives the reference speed only when asked: ' + road);
+    ok(!/held to the limit|widest gap/.test(withRef.say), 'and never reads it aloud'); }
   ok(/Dry road, 12°C/.test(all) && /Grip about 0\.85/.test(all) && /Wind gusts to 62/.test(all) && /Slowest corner: a grade \d (left|right) at \d+ km\/h/.test(all) && /Limit drops: 80 to 50 at 0\.5 km, 50 to 30 at 1\.4 km/.test(all) && /1 stretch at 30/.test(all) && /Playground zones/.test(all), 'road and limits:\n' + all);
   ok(/1 red light camera facing your direction: Main at First \(0\.3 km\)/.test(all) && /2 former photo radar zones on the way: 1,500 hours of enforcement and 5,900 tickets/.test(all) && /busiest is the 60 zone 1\.5 km in: 1,200 hours, last used 2025-06/.test(all) && /no longer run/.test(all) && /2 earlier days/.test(all) && /not published anywhere/.test(all), 'enforcement lines');
   ok(/Road works 1\.8 km in, Hwy 2: Paving, right lane closed/.test(all) && /red light camera/.test(b.say) && /road report/.test(b.say) && b.say.length < 400, 'reports and the spoken version: ' + b.say);

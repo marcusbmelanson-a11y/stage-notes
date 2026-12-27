@@ -36,10 +36,13 @@
   const analysisOpts = () => ({ notes: noteOptions(), speeds: speedOpts() });
   /** A speed as the screen and the voice give it: rounded down, in the driver's unit. */
   function speedDown(mps) {
-    const x = mps * (imperial() ? 2.23694 : 3.6);
+    const x = mps * (imperial() ? 2.23694 : 3.6) + 1e-6;
     return Math.max(imperial() ? 5 : 10, x >= 80 ? Math.floor(x / 10) * 10 : Math.floor(x / 5) * 5);
   }
   const entryOut = (c) => (c && c.vEntry != null ? speedDown(c.vEntry) : null);
+  /** What the bend alone would allow at the same margin, where the limit is the lower of the two. A reference for the
+   *  screen: the voice, the call timing and the learning all keep to vEntry, which never passes the limit. */
+  const freeOut = (c) => { if (!profile.theory || !c || c.vFree == null || !c.limited) return null; const f = speedDown(c.vFree); return f > entryOut(c) ? f : null; };
   /** The corner's entry speed as a spoken token: when asked for, or when the car is faster than it. */
   function speedToken(n, v) {
     if (profile.speak === 'off' || !n.corner || n.corner.vEntry == null) return null;
@@ -549,11 +552,16 @@
         h += '<div class="surface"><div class="surface-bar">' + sm.surface.map((s) => '<i class="sf-' + s.cat + '" style="width:' + s.pct.toFixed(1) + '%"></i>').join('') + '</div><div class="surface-key">' +
           sm.surface.map((s) => '<span><i class="sf-' + s.cat + '"></i>' + names[s.cat] + ' ' + (s.pct < 1 ? '<1' : Math.round(s.pct)) + '%</span>').join('') + '</div></div>';
       }
-      h += '<h3 class="book-title">Road book</h3><ul class="book" id="book">' + bookRows(r) + '</ul><p class="fine" style="margin-top:14px">Notes are worked out from OpenStreetMap geometry. They can be wrong or missing, and they describe the shape of the road, not grip or traffic.</p>';
+      h += '<h3 class="book-title">Road book</h3>' + bookKey(r) + '<ul class="book" id="book">' + bookRows(r) + '</ul><p class="fine" style="margin-top:14px">Notes are worked out from OpenStreetMap geometry. They can be wrong or missing, and they describe the shape of the road, not grip or traffic.</p>';
     }
     body.innerHTML = h;
     setDetent(S.detent);
     if (r && $('ribbon')) drawRibbon();
+  }
+  /** A key for the two speed figures, shown only when some corner on this route is held to the limit. */
+  function bookKey(r) {
+    const c = r.corners.find((x) => freeOut(x) != null);
+    return c ? '<p class="fine book-key"><span class="spd num lim">' + entryOut(c) + '</span> held to the limit. <span class="spt num">' + freeOut(c) + '</span> the bend alone at your margin: a reference, never spoken.</p>' : '';
   }
   function bookRows(r) {
     const book = E.roadbook(r, renderOpt());
@@ -563,7 +571,8 @@
       const cautious = b.note.tokens.some((t) => t.t === 'caution');
       h += '<li data-s="' + b.note.s.toFixed(0) + '"><span class="km num">' + fmtMark(b.note.s) + '</span><span class="gap num">' + (b.gap > 1000 ? fmtDist(b.gap).replace(' ', '\u00a0') : b.lead.text ? esc(b.lead.text.replace(/\.$/, '')) : '') + '</span>' + tileFor(b.note) +
         '<span class="what">' + (cautious ? 'Caution, ' : '') + esc(sc.main) + (sc.sub || b.note.label ? '<small>' + esc([sc.sub, b.note.label].filter(Boolean).join(', ')) + '</small>' : '') + '</span>' +
-        (b.note.corner && b.note.corner.vEntry != null ? '<span class="spd num' + (b.note.corner.limited ? ' lim' : '') + '">' + entryOut(b.note.corner) + '</span>' : '') + '</li>';
+        (b.note.corner && b.note.corner.vEntry != null ? '<span class="spds"><span class="spd num' + (b.note.corner.limited ? ' lim' : '') + '">' + entryOut(b.note.corner) + '</span>' +
+          (freeOut(b.note.corner) != null ? '<span class="spt num" title="What the bend alone would allow">' + freeOut(b.note.corner) + '</span>' : '') + '</span>' : '') + '</li>';
     }
     return h;
   }
@@ -901,7 +910,7 @@
     const n = speedNumbers(), pc = (x) => Math.round(x * 100) + '%';
     let h = '<p><b>Today: ' + esc(P.TYRES[profile.tyres.kind].name.toLowerCase()) + ' tyres on a ' + n.stateName + ' road</b> (' + esc(n.why) + ').</p>' +
       '<p>Grip about <b>' + n.mu.toFixed(2) + '</b>. Corners are planned at <b>' + pc(n.share) + '</b> of it' + (n.f !== 1 ? ', times ' + n.f.toFixed(2) + ' for this vehicle' : '') + ': <b>' + n.g.toFixed(2) + ' g</b> sideways. Calls allow for braking at <b>' + n.brake.toFixed(1) + ' m/s\u00b2</b>.</p>' +
-      '<p>That gives ' + [[30, 2], [55, 3], [95, 4], [160, 5]].map((x) => 'a grade ' + x[1] + ' corner (' + x[0] + ' m) ' + speedText(P.speedFor(x[0], n))).join(', ') + ', and never more than the posted limit.</p>';
+      '<p>That gives ' + [[30, 2], [55, 3], [95, 4], [160, 5]].map((x) => 'a grade ' + x[1] + ' corner (' + x[0] + ' m) ' + speedText(P.speedFor(x[0], n))).join(', ') + ', and never more than the posted limit.' + (profile.theory ? ' Where the limit is the lower of the two, a dashed figure beside it shows what the bend alone would allow at this same share. It is a reference for study: not the car\'s limit, and not a speed to drive.' : '') + '</p>';
     h += '<p class="fine">The share starts at ' + pc(P.COMFORT[profile.driver.comfort].share) + ' for a ' + P.COMFORT[profile.driver.comfort].name.toLowerCase() + ' driver' + (n.parts.length ? ': ' + n.parts.map(esc).join('; ') : '') + '.' +
       (n.state === 'snow' || n.state === 'ice' ? ' On ' + n.stateName + ' a further ' + (n.state === 'snow' ? '15' : '25') + '% is kept in hand, because the grip comes in patches.' : '') + '</p>';
     return h;
@@ -935,6 +944,7 @@
       field('Year', inp('prev.year', 'number', '')) + field('Make', inp('prev.make', 'text', '')) + field('Model', inp('prev.model', 'text', '')) + measured('prev') + field('Body style', sel('prev.body', P.BODY)) + field('Tyres it wore', sel('prev.tyres', P.TYRES)) +
       '<h3>Road today</h3>' + field('Surface', seg('road', [['auto', 'Auto'], ['dry', 'Dry'], ['wet', 'Wet'], ['snow', 'Snow'], ['ice', 'Ice']]), 'Auto reads the weather at the middle of the route. Set it by hand when you can see better.') +
       '<h3>On the drive</h3>' + field('Say the corner speed', seg('speak', [['off', 'Never'], ['fast', 'To slow down'], ['always', 'Always']]), 'To slow down: said only when you are going faster than the corner allows at the moment it is called.') +
+      field('Show what the bend alone allows', sw('theory', 'Reference speed'), 'Where the posted limit is lower than the corner would allow, a second, dashed figure shows the corner\'s own speed at your margin. It is a reference: it is never spoken, and no call is timed by it.') +
       field('Learn from my drives<small>' + (learned ? 'Following your own cornering over ' + learned.n + ' corners: ' + Math.round(learned.share * 100) + '% of the grip.' : profile.obs.length + ' of 12 corners recorded so far.') + ' It can lower the plan by 10 points at most and raise it by 6.</small>', sw('learn', 'Learn')) +
       '<div class="lk-row"><button class="btn line" id="pfForget">Forget what was learned</button></div>' +
       '<p class="fine">These speeds are estimates. The radius comes from map geometry, the grip from typical figures for your kind of tyre and today\'s weather, not from your car. They are rounded down, never above the posted limit, and no substitute for what you see through the windscreen.</p>';
@@ -1004,7 +1014,7 @@
   function briefData() {
     const r = S.route, box = Area.boxOf(S.input.coords);
     const m = Area.along(E, r, S.area, { sightings: ownSightings() });
-    return Area.brief(m, { n: speedNumbers(), w: S.weather, dist: fmtDist, speed: speedText, limit: (k) => String(limitOut(k)), temp: tempOut,
+    return Area.brief(m, { n: speedNumbers(), w: S.weather, dist: fmtDist, speed: speedText, limit: (k) => String(limitOut(k)), temp: tempOut, theory: !!profile.theory,
       region: S.area ? S.area.region : Area.covers(box, (self.SN_CONFIG || {}).areaCfg), state: S.areaState, corners: r.summary.corners, length: r.length });
   }
   function sayText(text) {
@@ -1297,6 +1307,9 @@
     const cs = $('callSpeed');
     cs.hidden = c.speed == null;
     if (c.speed != null) { cs.textContent = c.speed; cs.classList.toggle('over', !!c.over); }
+    const cf = $('callFree');
+    cf.hidden = c.free == null;
+    if (c.free != null) cf.textContent = c.free;
   }
   function banner(msg, info) { const b = $('banner'); b.hidden = !msg; b.textContent = msg || ''; b.classList.toggle('info', !!info); }
 
@@ -1323,7 +1336,7 @@
         const n = up[0], sc = splitCall(n), d = n.s - s;
         const caution = n.tokens.some((t) => t.t === 'caution');
         setCall({ tile: tileFor(n), main: sc.main, sub: (caution ? 'Caution' + (sc.sub ? ', ' : '') : '') + sc.sub, dist: d > 15 ? fmtDist(d).replace(/ (\S+)$/, '<small>$1</small>') : '<small>now</small>',
-          speed: n.corner ? entryOut(n.corner) : null, over: !!n.corner && n.corner.vEntry != null && D.v > n.corner.vEntry * 1.08 + 1 });
+          speed: n.corner ? entryOut(n.corner) : null, free: n.corner ? freeOut(n.corner) : null, over: !!n.corner && n.corner.vEntry != null && D.v > n.corner.vEntry * 1.08 + 1 });
         $('then').innerHTML = up.slice(1).map((m) => { const c2 = splitCall(m); return '<div class="next">' + tileFor(m) + '<span>' + esc(c2.main) + '</span><small>' + fmtDist(Math.max(0, m.s - s)) + '</small></div>'; }).join('');
       } else { setCall({ main: D.kind === 'roam' ? 'Clear road' : 'Finish', sub: D.kind === 'roam' ? 'Nothing to call ahead' : '' }); $('then').innerHTML = ''; }
     }
