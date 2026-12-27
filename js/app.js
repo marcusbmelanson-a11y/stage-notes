@@ -16,7 +16,7 @@
   // ------------------------------------------------------------------ settings
   const DEFAULTS = {
     style: 'numbers', unit: 'metric', voice: 'a', systemVoice: null, rate: 1.1, volume: 1, mix: true,
-    lead: 6.5, detail: 'all', turns: true, bumps: true, cameras: true, surface: true, tunnels: true, bridges: false, other: true, limits: false,
+    brief: true, briefSay: true, lead: 6.5, detail: 'all', turns: true, bumps: true, cameras: true, surface: true, tunnels: true, bridges: false, other: true, limits: false,
     theme: 'auto', tilt: true, backRoads: false, seenNotice: false, soundChecked: false
   };
   const settings = Object.assign({}, DEFAULTS, store.get('sn.settings', {}));
@@ -98,7 +98,7 @@
     return '<svg viewBox="0 0 48 48"><path d="' + d(pts) + '"/><path d="' + d(head) + '"/></svg>';
   }
   const HZ_ICON = { bump: 'bump', bumps: 'bump', dip: 'bump', rumble: 'bump', pothole: 'bump', camera: 'camera', redlight: 'camera', gravel: 'surface', dirt: 'surface', asphalt: 'surface', rough: 'surface' };
-  const HZ_TEXT = { tunnel: 'T', bridge: 'B', rail: 'X', grid: 'G', ford: 'W', chicane: 'S', narrows: 'N', animals: 'A', rocks: '!', slippery: '~', roadwork: 'RW', closed: 'NO' };
+  const HZ_TEXT = { tunnel: 'T', bridge: 'B', rail: 'X', grid: 'G', ford: 'W', chicane: 'S', narrows: 'N', animals: 'A', rocks: '!', slippery: '~', roadwork: 'RW', closed: 'NO', incident: '!' };
   function tileFor(note) {
     const tk = note.tokens.find((t) => t.t !== 'caution' && t.t !== 'd' && t.t !== 'k');
     if (!tk) return '<div class="tile"></div>';
@@ -133,7 +133,8 @@
   const S = {
     points: [], input: null, route: null, name: null, weather: null,
     gen: 0, ctl: null, status: '', statusErr: false, loading: false, enrich: { attrs: 'idle', hazards: 'idle' },
-    layers: { bumps: false, cameras: false, surface: false },
+    layers: { bumps: false, cameras: false, surface: false, enforce: false, quality: false },
+    area: null, areaState: 'none', areaHz: [], weatherAt: 0,
     mode: 'plan', detent: 'peek', myLoc: null
   };
   const app = $('app');
@@ -156,7 +157,7 @@
     app.dataset.theme = t;
     document.documentElement.dataset.theme = t; // the page background follows the theme too
     readCss();
-    if (map && !first) { map.setStyle(MS.buildStyle(t, Api.CFG)); map.once('styledata', () => { pushRoute(); pushOverlay(); applyLayerVisibility(); pushTrail(); }); }
+    if (map && !first) { map.setStyle(MS.buildStyle(t, Api.CFG)); map.once('styledata', () => { pushRoute(); pushOverlay(); pushArea(); pushQuality(); applyLayerVisibility(); pushTrail(); }); }
   }
   if (darkQuery && darkQuery.addEventListener) darkQuery.addEventListener('change', () => applyTheme());
 
@@ -210,9 +211,10 @@
       const c = map.getCenter();
       store.set('sn.view', { lat: +c.lat.toFixed(5), lon: +c.lng.toFixed(5), zoom: +map.getZoom().toFixed(2) });
       scheduleOverlay();
+      if (S.layers.quality) scheduleQuality();
     });
     map.on('dragstart', (e) => { if (S.mode !== 'plan' && e.originalEvent) setFollow(false); });
-    map.on('load', () => { pushRoute(); applyLayerVisibility(); });
+    map.on('load', () => { pushRoute(); pushArea(); applyLayerVisibility(); });
     self.__snMap = map;
   }
   /** Stands in for the map where it cannot be drawn: every call on it does nothing and returns itself. */
@@ -236,7 +238,7 @@
   }
   const empty = () => ({ type: 'FeatureCollection', features: [] });
   function setData(id, data) { const src = map && map.getSource(id); if (src) src.setData(data); }
-  const HZ_MARK = { bump: 'B', dip: 'D', rumble: 'R', chicane: 'S', narrows: 'N', camera: 'C', redlight: 'C', rail: 'X', grid: 'G', ford: 'W', pothole: 'P', animals: 'A', rocks: '!', slippery: '!', roadwork: 'W', closed: 'X' };
+  const HZ_MARK = { bump: 'B', dip: 'D', rumble: 'R', chicane: 'S', narrows: 'N', camera: 'C', redlight: 'C', rail: 'X', grid: 'G', ford: 'W', pothole: 'P', animals: 'A', rocks: '!', slippery: '!', roadwork: 'W', closed: 'X', incident: '!' };
   function pushRoute() {
     if (!map || !map.getSource('route')) return;
     const r = S.route;
@@ -366,13 +368,44 @@
       renderSheet();
     }
   }
+  // ------------------------------------------------------------------ open data about the area
+  const Area = self.SNArea;
+  let areaGen = 0;
+  const ownSightings = () => store.get('sn.lookout.log', []);
+  const fullInput = (input) => (S.areaHz.length ? Object.assign({}, input, { hazards: (input.hazards || []).concat(S.areaHz) }) : input);
+  function pushArea() { setData('area', Area.features(S.area, S.layers.enforce ? ownSightings() : [])); }
+  /** Red light cameras, former enforcement zones and road reports for a box, where anyone publishes them. */
+  function loadArea(box) {
+    if ((self.SN_CONFIG || {}).area === false) { S.areaState = 'off'; return; }
+    if (!Area.covers(box, (self.SN_CONFIG || {}).areaCfg).ab) { S.areaState = 'none'; return; }
+    const gen = ++areaGen;
+    S.areaState = 'loading';
+    Area.load(box, { store, cfg: (self.SN_CONFIG || {}).areaCfg }).then((a) => {
+      if (gen !== areaGen) return;
+      S.area = a; S.areaHz = Area.toHazards(a);
+      S.areaState = a.errors.indexOf('edmonton') >= 0 || (a.errors.indexOf('events') >= 0 && !a.region.edm) ? 'failed' : 'ok';
+      dbg('area: ' + a.isd.length + ' red light cameras, ' + a.history.length + ' former zones, ' + a.events.length + ' road reports' + (a.errors.length ? ', failed: ' + a.errors.join(' ') : ''));
+      pushArea();
+      if (S.input) { analyze(); driveRefresh(); }
+      if (S.mode === 'plan') renderSheet();
+      refreshBrief();
+    }).catch(() => { if (gen === areaGen) S.areaState = 'failed'; });
+  }
+  /** The weather at the middle of the route, for the grip estimate. Asked again when it is more than 20 minutes old. */
+  function refreshWeather(force) {
+    if (!S.input || (!force && S.weather && Date.now() - S.weatherAt < 1200000)) return;
+    const mid = S.input.coords[Math.floor(S.input.coords.length / 2)], gen = S.gen;
+    Api.weather(mid[0], mid[1]).then((w) => { if (gen !== S.gen) return; S.weather = w; S.weatherAt = Date.now(); refreshSpeeds(); refreshBrief(); }).catch(() => {});
+  }
+
   function enrich(input, signal, live) {
+    loadArea(Area.boxOf(input.coords));
     Api.attributes(input.coords, signal, input.legEnds).then((r) => { if (!live()) return; input.edges = r.edges; S.enrich.attrs = 'ok'; analyze(); driveRefresh(); refreshStatus(); renderSheet(); saveSession(); })
       .catch((err) => { if (!live() || err.name === 'AbortError') return; S.enrich.attrs = 'failed'; refreshStatus(); renderSheet(); });
     Api.hazards(input.coords, signal).then((h) => { if (!live()) return; input.hazards = h; S.enrich.hazards = 'ok'; analyze(); driveRefresh(); refreshStatus(); renderSheet(); saveSession(); })
       .catch((err) => { if (!live() || err.name === 'AbortError') return; S.enrich.hazards = 'failed'; refreshStatus(); renderSheet(); });
     const mid = input.coords[Math.floor(input.coords.length / 2)];
-    Api.weather(mid[0], mid[1], signal).then((w) => { if (!live()) return; S.weather = w; refreshSpeeds(); renderSheet(); }).catch(() => {});
+    Api.weather(mid[0], mid[1], signal).then((w) => { if (!live()) return; S.weather = w; S.weatherAt = Date.now(); refreshSpeeds(); renderSheet(); }).catch(() => {});
     const a = input.coords[0], b = input.coords[input.coords.length - 1];
     Promise.all([Api.nameOf(a[0], a[1], signal), Api.nameOf(b[0], b[1], signal)]).then(([n1, n2]) => {
       if (!live()) return;
@@ -391,7 +424,7 @@
   }
   function analyze() {
     if (!S.input) { S.route = null; pushRoute(); return; }
-    S.route = E.analyzeRoute(S.input, analysisOpts());
+    S.route = E.analyzeRoute(fullInput(S.input), analysisOpts());
     pushRoute();
     if (self.SNDebug) { const r = S.route, sm = r.summary; dbg('route ' + (r.length / 1000).toFixed(2) + ' km, ' + sm.corners + ' corners, ' + r.notes.length + ' notes, ' + (S.input.edges ? S.input.edges.length : 0) + ' edges, ' + (S.input.hazards ? S.input.hazards.length : 0) + ' hazards, ' + (S.input.maneuvers ? S.input.maneuvers.length : 0) + ' turns'); }
   }
@@ -417,6 +450,7 @@
     S.input = { coords: E.decodePolyline(d.poly, 6), maneuvers: d.maneuvers || [], legEnds: d.legEnds || [], edges, hazards, distance: d.distance, duration: d.duration, source: d.source };
     S.enrich = { attrs: 'ok', hazards: 'ok' }; S.status = ''; S.statusErr = false; S.loading = false; S.weather = null; S.gen++;
     analyze(); syncMarkers(); renderSheet();
+    loadArea(Area.boxOf(S.input.coords)); refreshWeather(true);   // a restored route still needs today's road and reports
   }
 
   // ------------------------------------------------------------------ sheet
@@ -489,7 +523,7 @@
       const pending = (k) => (S.enrich[k] === 'loading' ? '…' : S.enrich[k] === 'failed' ? '?' : null);
       const fact = (v, label) => '<div><b class="num">' + v + '</b><span>' + label + '</span></div>';
       h += '<div class="facts">' + fact(sm.corners, 'Corners') + fact(pending('hazards') || sm.bumps, 'Speed bumps') + fact(pending('hazards') || sm.cameras, 'Cameras') + fact(pending('hazards') || sm.rail, 'Rail crossings') +
-        fact(pending('attrs') || sm.tunnels, 'Tunnels') + fact(pending('attrs') || sm.bridges, 'Bridges') + fact(sm.roundabouts, 'Roundabouts') + fact(pending('attrs') || (sm.surfaceKnown ? Math.round(sm.unpavedPct) + '%' : '?'), 'Unpaved') + '</div>';
+        fact(pending('attrs') || sm.tunnels, 'Tunnels') + fact(pending('attrs') || sm.bridges, 'Bridges') + fact(sm.roundabouts, 'Roundabouts') + (sm.redlights ? fact(sm.redlights, 'Red light cameras') : '') + (sm.works ? fact(sm.works, 'Road reports') : '') + fact(pending('attrs') || (sm.surfaceKnown ? Math.round(sm.unpavedPct) + '%' : '?'), 'Unpaved') + '</div>';
       if (sm.surfaceKnown) {
         const names = { asphalt: 'Asphalt', rough: 'Rough paving', gravel: 'Gravel', dirt: 'Dirt' };
         h += '<div class="surface"><div class="surface-bar">' + sm.surface.map((s) => '<i class="sf-' + s.cat + '" style="width:' + s.pct.toFixed(1) + '%"></i>').join('') + '</div><div class="surface-key">' +
@@ -611,6 +645,12 @@
     map.setLayoutProperty('road-unpaved', 'visibility', S.layers.surface ? 'visible' : 'none');
     for (const id of ['ovl-bump', 'ovl-bump-label']) map.setLayoutProperty(id, 'visibility', S.layers.bumps ? 'visible' : 'none');
     for (const id of ['ovl-camera', 'ovl-camera-label']) map.setLayoutProperty(id, 'visibility', S.layers.cameras ? 'visible' : 'none');
+    if (!map.getLayer('area-heat')) return;
+    const vis = (on) => (on ? 'visible' : 'none'), either = S.layers.enforce || S.layers.quality;
+    for (const id of ['area-heat', 'area-isd', 'area-own']) map.setLayoutProperty(id, 'visibility', vis(S.layers.enforce));
+    for (const id of ['area-ev', 'area-label']) map.setLayoutProperty(id, 'visibility', vis(either));
+    map.setFilter('area-label', S.layers.enforce ? ['!=', ['get', 'k'], 'hist'] : ['==', ['get', 'k'], 'ev']);
+    map.setLayoutProperty('qual-line', 'visibility', vis(S.layers.quality));
   }
   function pushOverlay() {
     setData('ovl', { type: 'FeatureCollection', features: ovlData.map((h) => ({ type: 'Feature', properties: { t: h.type === 'camera' ? 'camera' : 'bump' }, geometry: { type: 'Point', coordinates: [h.lon, h.lat] } })) });
@@ -650,6 +690,61 @@
     });
   }
   bindLayer('lyBumps', 'bumps'); bindLayer('lyCameras', 'cameras'); bindLayer('lySurface', 'surface');
+
+  // Enforcement: red light cameras in use, where photo radar worked (shaded by the hours it spent there), road
+  // reports, and what the scanner itself has seen. Only where a public body publishes it.
+  $('lyEnforce').addEventListener('click', () => {
+    S.layers.enforce = !S.layers.enforce;
+    $('lyEnforce').setAttribute('aria-pressed', String(S.layers.enforce));
+    pushArea(); applyLayerVisibility();
+    const n = $('layerNote');
+    n.hidden = !S.layers.enforce;
+    if (!S.layers.enforce) return;
+    const say = () => {
+      const a = S.area;
+      n.textContent = S.areaState === 'loading' ? 'Reading the open data…' : S.areaState === 'failed' ? 'The open data could not be read just now.'
+        : a && a.region.edm ? a.isd.length + (a.isd.length === 1 ? ' red light camera' : ' red light cameras') + ' in use. Shading: where photo radar worked from 2019 to 2025 (' + a.history.length + (a.history.length === 1 ? ' zone' : ' zones') + ', now ended).'
+        : a && a.region.ab ? 'Only road reports here: no city in view publishes its enforcement.' : 'No open enforcement data for this area.';
+    };
+    if (!S.area && S.areaState !== 'loading' && !noMap) { const b = map.getBounds(); loadArea({ s: b.getSouth(), w: b.getWest(), n: b.getNorth(), e: b.getEast() }); }
+    say(); const t = setInterval(() => { say(); if (S.areaState !== 'loading' || !S.layers.enforce) clearInterval(t); }, 600);
+  });
+
+  // Road quality: what mappers have recorded about each road's surface and smoothness, plus road reports.
+  let qualTimer = null, qualCtl = null, qualData = { type: 'FeatureCollection', features: [] };
+  const qualCache = new Map();
+  function pushQuality() { setData('qual', qualData); }
+  function scheduleQuality() { clearTimeout(qualTimer); qualTimer = setTimeout(loadQuality, 800); }
+  async function loadQuality() {
+    if (noMap || !S.layers.quality) return;
+    const note = $('layerNote');
+    note.hidden = false;
+    if (map.getZoom() < 12.3) { note.textContent = 'Zoom in to see road quality'; return; }
+    const b = map.getBounds(), q = 0.02, box = { s: Math.floor(b.getSouth() / q) * q, w: Math.floor(b.getWest() / q) * q, n: Math.ceil(b.getNorth() / q) * q, e: Math.ceil(b.getEast() / q) * q };
+    const key = [box.s, box.w, box.n, box.e].map((v) => v.toFixed(2)).join(',');
+    const show = (r) => {
+      qualData = r.data; pushQuality();
+      const c = r.count, rated = c.good + c.mid + c.bad;
+      note.textContent = !r.data.features.length ? 'Nothing recorded for the roads in view.' : rated ? 'Green good, amber fair, red bad, brown unpaved. Grey: paved, condition not recorded.' : 'Nobody has rated the smoothness of these roads yet. Brown is unpaved, grey is paved.';
+    };
+    if (qualCache.has(key)) { show(qualCache.get(key)); return; }
+    if (qualCtl) qualCtl.abort();
+    qualCtl = new AbortController();
+    $('lyQuality').classList.add('loading'); note.textContent = 'Reading the map…';
+    try {
+      const r = Area.quality(await Api.overpass(Area.qualityQuery(box), 30000, qualCtl.signal));
+      qualCache.set(key, r); if (qualCache.size > 12) qualCache.delete(qualCache.keys().next().value);
+      show(r);
+    } catch (err) { if (err.name !== 'AbortError') note.textContent = 'Map data service is busy. Move the map to try again.'; }
+    finally { $('lyQuality').classList.remove('loading'); }
+  }
+  $('lyQuality').addEventListener('click', () => {
+    S.layers.quality = !S.layers.quality;
+    $('lyQuality').setAttribute('aria-pressed', String(S.layers.quality));
+    applyLayerVisibility();
+    if (S.layers.quality) { if (!S.area && S.areaState !== 'loading' && !noMap) { const b = map.getBounds(); loadArea({ s: b.getSouth(), w: b.getWest(), n: b.getNorth(), e: b.getEast() }); } loadQuality(); }
+    else { $('layerNote').hidden = true; qualData = { type: 'FeatureCollection', features: [] }; pushQuality(); }
+  });
 
   // ------------------------------------------------------------------ saved routes
   function savedRoutes() { return store.get('sn.routes', []); }
@@ -708,6 +803,9 @@
     const h =
       '<h3>Car and driver</h3>' +
       '<div class="field"><span>Corner speeds<small>' + esc(profileLine()) + '</small></span><button class="btn line" id="openProfile">Edit</button></div>' +
+      '<h3>Before a drive</h3>' +
+      '<div class="field"><span>Rundown<small>Road state, slowest corner, limit drops, cameras, former enforcement zones and road reports along the route.</small></span>' + sw('brief') + '</div>' +
+      '<div class="field"><span>Read it aloud</span>' + sw('briefSay') + '</div>' +
       '<h3>Calls</h3>' +
       '<div class="field"><span>Call style<small>' + (settings.style === 'numbers' ? 'Left 3 tightens, into Right 5. 1 is tightest, 6 fastest.' : 'Medium left tightens, into easy right.') + '</small></span>' + seg('style', [['numbers', '1 to 6'], ['words', 'Words']]) + '</div>' +
       '<div class="field"><span>Which corners<small>' + ({ all: 'Every corner on the road.', smart: 'Skips corners that need no slowing at the speed limit.', tight: 'Only grades 1 to 4.' }[settings.detail]) + '</small></span>' + seg('detail', [['all', 'All'], ['smart', 'Smart'], ['tight', 'Tight']]) + '</div>' +
@@ -816,7 +914,7 @@
       '<h3>Previous car</h3><p class="fine">Habits come from the last car. If it held the road better than this one, the plan keeps a little more in hand for your first 5,000 km in the new one.</p>' +
       field('Year', inp('prev.year', 'number', '')) + field('Make', inp('prev.make', 'text', '')) + field('Model', inp('prev.model', 'text', '')) + measured('prev') + field('Body style', sel('prev.body', P.BODY)) + field('Tyres it wore', sel('prev.tyres', P.TYRES)) +
       '<h3>Road today</h3>' + field('Surface', seg('road', [['auto', 'Auto'], ['dry', 'Dry'], ['wet', 'Wet'], ['snow', 'Snow'], ['ice', 'Ice']]), 'Auto reads the weather at the middle of the route. Set it by hand when you can see better.') +
-      '<h3>On the drive</h3>' + field('Say the corner speed', seg('speak', [['off', 'Never'], ['fast', 'When faster'], ['always', 'Always']]), 'When faster: only if you are going quicker than the corner speed when it is called.') +
+      '<h3>On the drive</h3>' + field('Say the corner speed', seg('speak', [['off', 'Never'], ['fast', 'To slow down'], ['always', 'Always']]), 'To slow down: said only when you are going faster than the corner allows at the moment it is called.') +
       field('Learn from my drives<small>' + (learned ? 'Following your own cornering over ' + learned.n + ' corners: ' + Math.round(learned.share * 100) + '% of the grip.' : profile.obs.length + ' of 12 corners recorded so far.') + ' It can lower the plan by 10 points at most and raise it by 6.</small>', sw('learn', 'Learn')) +
       '<div class="lk-row"><button class="btn line" id="pfForget">Forget what was learned</button></div>' +
       '<p class="fine">These speeds are estimates. The radius comes from map geometry, the grip from typical figures for your kind of tyre and today\'s weather, not from your car. They are rounded down, never above the posted limit, and no substitute for what you see through the windscreen.</p>';
@@ -878,7 +976,47 @@
     Voice.unlock();
     if (kind !== 'roam' && !S.route) return;
     if (!settings.soundChecked) { soundCheck(() => beginDrive(kind)); $('scPlay').click(); return; }
+    if (kind === 'drive' && settings.brief && (self.SN_CONFIG || {}).brief !== false) { openBrief(); return; }
     startDrive(kind);
+  }
+
+  // ------------------------------------------------------------------ the rundown before a drive
+  function briefData() {
+    const r = S.route, box = Area.boxOf(S.input.coords);
+    const m = Area.along(E, r, S.area, { sightings: ownSightings() });
+    return Area.brief(m, { n: speedNumbers(), w: S.weather, dist: fmtDist, speed: speedText, limit: (k) => String(limitOut(k)), temp: tempOut,
+      region: S.area ? S.area.region : Area.covers(box, (self.SN_CONFIG || {}).areaCfg), state: S.areaState, corners: r.summary.corners, length: r.length });
+  }
+  function sayText(text) {
+    try {
+      if (!self.speechSynthesis) return;
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.rate = clamp(settings.rate || 1, 0.8, 1.3); u.volume = settings.volume == null ? 1 : settings.volume;
+      const v = settings.systemVoice && speechSynthesis.getVoices().find((x) => x.voiceURI === settings.systemVoice); if (v) u.voice = v;
+      speechSynthesis.speak(u);
+    } catch (e) { /* no speech here */ }
+  }
+  const hush = () => { try { if (self.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* ignore */ } };
+  function briefHtml(b) {
+    return b.sections.map((sc) => '<h3>' + esc(sc.title) + '</h3><ul class="brief">' + sc.lines.map((l) => '<li>' + esc(l) + '</li>').join('') + '</ul>').join('');
+  }
+  function refreshBrief() {
+    const el = document.getElementById('briefBody');
+    if (el && !$('panel').hidden && S.route) el.innerHTML = briefHtml(briefData());
+  }
+  function openBrief() {
+    refreshWeather();
+    const b = briefData();
+    const body = openPanel('Before you go', '<div id="briefBody">' + briefHtml(b) + '</div>' +
+      (self.SNMusic ? '<h3>Your other apps</h3>' + self.SNMusic.launchRow() : '') +
+      '<div class="lk-row brief-go"><button class="btn primary" id="briefGo">' + icon('wheel') + 'Start the drive</button><button class="btn line" id="briefSay">Read it to me</button></div>' +
+      '<p class="fine">From today\'s weather, the map, and open data where a public body publishes it. Switch this rundown off in Settings.</p>');
+    body.addEventListener('click', (e) => {
+      if (e.target.closest('#briefGo')) { hush(); closePanel(); startDrive('drive'); }
+      else if (e.target.closest('#briefSay')) sayText(briefData().say);
+    });
+    if (settings.briefSay) sayText(b.say);
   }
 
   function bindRoute(route, s0, isDone) {
@@ -909,6 +1047,7 @@
     map.touchZoomRotate.enableRotation();
     Voice.setActive(true);
     requestWake();
+    if (kind === 'drive' && self.SNMusic) self.SNMusic.driveStarted();
     if (!puck) { const d = document.createElement('div'); d.className = 'puck'; d.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 2.5 20 21l-8-4.2L4 21z"/></svg>'; puck = marker({ element: d, rotationAlignment: 'map', pitchAlignment: 'map' }); }
     if (kind === 'roam') {
       S.route = null; D.route = null; pushRoute();
@@ -924,7 +1063,7 @@
       map.jumpTo({ center: [p0.lon, p0.lat], zoom: 16.2, bearing: p0.bearing, pitch: settings.tilt ? 52 : 0, padding: drivePadding() });
       Voice.say([{ t: 'y', k: 'ready' }]);
       if (kind === 'preview') {
-        D.sim = E.createSimulator(S.route, {}); D.onRoute = true; D.acquired = true;
+        D.sim = E.createSimulator(S.route, { aLat: speedNumbers().aLat }); D.onRoute = true; D.acquired = true;   // the preview takes corners at the planned speeds
         let last = performance.now();
         D.timer = setInterval(() => {
           const now = performance.now(), dt = Math.min(0.5, (now - last) / 1000); last = now;
@@ -1015,7 +1154,7 @@
         delete input.raw;
         D.points = [{ lat: f.lat, lon: f.lon }].concat(remaining);
         S.input = input;
-        bindRoute(E.analyzeRoute(input, analysisOpts()), null);
+        bindRoute(E.analyzeRoute(fullInput(input), analysisOpts()), null);
         D.onRoute = false; D.offCount = 0; D.rerouting = false; banner(null);
         Voice.say([{ t: 'y', k: 'reroute' }]);
         const live = () => gen === D.rerouteGen && D.kind && S.input === input;
@@ -1031,7 +1170,7 @@
   }
   function rebindKeepingPlace(input) {
     const s = D.s, from = D.sStart;
-    bindRoute(E.analyzeRoute(input, analysisOpts()), s);
+    bindRoute(E.analyzeRoute(fullInput(input), analysisOpts()), s);
     D.sStart = from;
   }
   /** The route in the plan was rebuilt (its surface, limits or hazards arrived) while it is being driven: the drive
@@ -1323,7 +1462,8 @@
   self.SNApp = { $, esc, icon, store, app, base: BASE, openPanel, closePanel, toast, dbg, standalone,
     driveFix: () => (D.kind && D.kind !== 'preview' && D.fix) || null, lastLoc: () => S.myLoc || null,
     center: () => { if (S.route) { const p = S.route.pointAt(0); return { lat: p.lat, lon: p.lon, route: true }; } const v = store.get('sn.view', null); return v && v.zoom > 6 ? { lat: v.lat, lon: v.lon } : null; },
-    route: () => (S.input && S.points.length > 1 ? packRoute() : null) };
+    route: () => (S.input && S.points.length > 1 ? packRoute() : null),
+    dest: () => (S.points.length > 1 ? S.points[S.points.length - 1] : null) };
 
   function cleanHanded(v, depth) {
     if (v == null || typeof v === 'boolean') return v;

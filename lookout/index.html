@@ -12,13 +12,14 @@
 <link rel="apple-touch-icon" href="../icons/lookout-180.png">
 <link rel="icon" type="image/png" sizes="32x32" href="../icons/icon-32.png">
 <link rel="preload" href="../fonts/overpass-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../vendor/maplibre-gl.css?v=2802902429">
-<link rel="stylesheet" href="../css/app.css?v=2802902429">
+<link rel="stylesheet" href="../vendor/maplibre-gl.css?v=3051722643">
+<link rel="stylesheet" href="../css/app.css?v=3051722643">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></symbol>
+    <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></symbol>
     <symbol id="i-lookout" viewBox="0 0 24 24"><path d="M4.5 16.5a9 9 0 0 1 15 0M7.6 14a5.4 5.4 0 0 1 8.8 0"/><circle cx="12" cy="17" r="1.7" fill="currentColor" stroke="none"/><path d="M12 5.5V3"/></symbol>
     <symbol id="i-locate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/></symbol>
     <symbol id="i-routes" viewBox="0 0 24 24"><path d="M6 3.5h12v17l-6-4.2-6 4.2z"/></symbol>
@@ -63,11 +64,14 @@
       <button class="chip" id="lyBumps" aria-pressed="false"><svg><use href="#i-bump"/></svg><span>Speed bumps</span></button>
       <button class="chip" id="lyCameras" aria-pressed="false"><svg><use href="#i-camera"/></svg><span>Cameras</span></button>
       <button class="chip" id="lySurface" aria-pressed="false"><svg><use href="#i-surface"/></svg><span>Unpaved</span></button>
+      <button class="chip" id="lyEnforce" aria-pressed="false"><svg><use href="#i-camera"/></svg><span>Enforcement</span></button>
+      <button class="chip" id="lyQuality" aria-pressed="false"><svg><use href="#i-surface"/></svg><span>Road quality</span></button>
     </div>
     <p id="layerNote" class="layernote" hidden></p>
   </header>
 
   <div class="mapbtns plan-only">
+    <button class="iconbtn raised" data-music aria-label="Music and apps"><svg><use href="#i-music"/></svg></button>
     <button class="iconbtn raised lkbtn" data-lookout aria-label="Lookout"><svg><use href="#i-lookout"/></svg></button>
     <button class="iconbtn raised" id="btnLocate" aria-label="Show my location"><svg><use href="#i-locate"/></svg></button>
   </div>
@@ -97,6 +101,7 @@
 
   <div class="mapbtns drive-only" id="driveMapBtns">
     <button class="iconbtn raised" id="btnRecenter" aria-label="Follow my position" hidden><svg><use href="#i-aim"/></svg></button>
+    <button class="iconbtn raised" data-music aria-label="Music and apps"><svg><use href="#i-music"/></svg></button>
     <button class="iconbtn raised lkbtn" data-lookout aria-label="Lookout"><svg><use href="#i-lookout"/></svg></button>
   </div>
 
@@ -120,18 +125,20 @@
   <div id="toast" role="status" aria-live="polite"></div>
 </div>
 
-<script>window.SN_BASE = "../"; window.SN_LOOKOUT = true; window.SN_VERSION = "2802902429"; window.SN_BUILT = "27 Dec 2026, 02:16 UTC";</script>
-<script src="../js/debug.js?v=2802902429"></script>
-<script src="../vendor/maplibre-gl.js?v=2802902429"></script>
-<script src="../js/vocab.js?v=2802902429"></script>
-<script src="../js/engine.js?v=2802902429"></script>
-<script src="../js/mapstyle.js?v=2802902429"></script>
-<script src="../js/api.js?v=2802902429"></script>
-<script src="../js/voice.js?v=2802902429"></script>
-<script src="../js/roam.js?v=2802902429"></script>
-<script src="../js/profile.js?v=2802902429"></script>
-<script src="../js/lookout.js?v=2802902429"></script>
-<script src="../js/app.js?v=2802902429"></script>
-<script src="../js/lookoutui.js?v=2802902429"></script>
+<script>window.SN_BASE = "../"; window.SN_LOOKOUT = true; window.SN_VERSION = "3051722643"; window.SN_BUILT = "27 Dec 2026, 02:41 UTC";</script>
+<script src="../js/debug.js?v=3051722643"></script>
+<script src="../vendor/maplibre-gl.js?v=3051722643"></script>
+<script src="../js/vocab.js?v=3051722643"></script>
+<script src="../js/engine.js?v=3051722643"></script>
+<script src="../js/mapstyle.js?v=3051722643"></script>
+<script src="../js/api.js?v=3051722643"></script>
+<script src="../js/voice.js?v=3051722643"></script>
+<script src="../js/roam.js?v=3051722643"></script>
+<script src="../js/profile.js?v=3051722643"></script>
+<script src="../js/area.js?v=3051722643"></script>
+<script src="../js/lookout.js?v=3051722643"></script>
+<script src="../js/app.js?v=3051722643"></script>
+<script src="../js/lookoutui.js?v=3051722643"></script>
+<script src="../js/music.js?v=3051722643"></script>
 </body>
 </html>
