@@ -165,6 +165,10 @@
       if (b.kph && b.kph <= 30) { const last = out.zones30[out.zones30.length - 1]; if (last && b.s0 - last.s1 < 30) last.s1 = b.s1; else out.zones30.push({ s0: b.s0, s1: b.s1 }); }
     }
     out.slowest = route.corners.filter((c) => c.vEntry != null && !c.limited).sort((a, b) => a.vEntry - b.vEntry).slice(0, 3).map((c) => ({ s: c.s0, v: c.vEntry, dir: c.dir, grade: c.grade, hairpin: !!c.hairpin }));
+    // corners where the limit, not the bend, sets the planned speed: how many, and the widest gap between the two
+    const held = route.corners.filter((c) => c.limited && c.vFree != null && c.vCap != null && c.vFree > c.vCap * 1.05);
+    const top = held.reduce((a, b) => (!a || b.vFree - b.vCap > a.vFree - a.vCap ? b : a), null);
+    out.held = { n: held.length, top: top ? { s: top.s0, free: top.vFree, cap: top.vCap, known: !!top.limitKnown } : null };
     const days = new Set();
     for (const g of (opt && opt.sightings) || []) if (g && isFinite(g.lat) && first(g.lat, g.lon, 150)) days.add(Math.floor(g.t / 86400000));
     out.seen = days.size;
@@ -190,6 +194,7 @@
     // the road itself
     const l2 = [plural(c.corners, 'corner') + ' over ' + c.dist(c.length) + '.'];
     if (m.slowest.length) { const s = m.slowest[0]; l2.push('Slowest corner: ' + (s.hairpin ? 'a hairpin ' : 'a grade ' + s.grade + ' ') + (s.dir === 'L' ? 'left' : 'right') + ' at ' + c.speed(s.v) + ', ' + c.dist(s.s) + ' in.'); say.push('Slowest corner ' + c.speed(s.v) + ', ' + c.dist(s.s) + ' in.'); }
+    if (c.theory && m.held && m.held.n) { const t = m.held.top; l2.push(plural(m.held.n, 'corner') + (m.held.n === 1 ? ' is' : ' are') + ' held to the limit, not the bend. For reference, the bend alone would allow more at your margin: the widest gap is ' + c.speed(t.free) + (t.known ? ' where the limit is ' + c.limit(Math.round(t.cap * 3.6)) : ' where no limit is mapped and ' + c.limit(Math.round(t.cap * 3.6)) + ' is assumed') + ', ' + c.dist(t.s) + ' in.'); }
     if (m.drops.length) { l2.push('Limit drops: ' + m.drops.slice(0, 3).map((d) => c.limit(d.from) + ' to ' + c.limit(d.to) + ' at ' + c.dist(d.s)).join(', ') + (m.drops.length > 3 ? ' and ' + (m.drops.length - 3) + ' more' : '') + '.'); say.push('Limit drops to ' + c.limit(m.drops[0].to) + ' at ' + c.dist(m.drops[0].s) + '.'); }
     if (m.zones30.length) { l2.push(plural(m.zones30.length, 'stretch', 'stretches') + ' at ' + c.limit(30) + ', the first ' + c.dist(m.zones30[0].s0) + ' in.' + (c.region && c.region.edm ? ' Playground zones in Edmonton are 30 from 7:30 to 21:00, every day.' : '')); say.push(plural(m.zones30.length, 'thirty zone') + '.'); }
     sec.push({ title: 'The road', lines: l2 });

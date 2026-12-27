@@ -47,7 +47,7 @@
     tyres: { kind: 'all_season', tread: 'good', old: false },
     driver: { years: '', kmInCar: '', trained: false, comfort: 'normal' },
     prev: { year: '', make: '', model: '', body: 'car', tyres: 'all_season', specs: null },
-    road: 'auto', speak: 'fast', learn: true, obs: []
+    road: 'auto', speak: 'fast', theory: true, learn: true, obs: []
   };
   function fill(p) {
     const o = {};

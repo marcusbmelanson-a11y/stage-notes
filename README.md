@@ -94,6 +94,9 @@ the car, the tyres and the driver. The working is shown in the panel:
   less of the tyre's grip in comfort. Without measurements the body style is used.
 - **Speed** is the square root of (sideways pull times the driven radius), rounded down to 5 km/h, never above the
   posted limit, and capped at 80 where no limit is known.
+- **Reference speed**: where the limit (or that cap) is lower than the bend would allow, a second, dashed figure
+  shows the speed of the bend alone at the same share of grip. It is there to study the road. Nothing is spoken
+  from it, no call is timed by it, and learning ignores it. It can be switched off under Car and driver.
 - **Learning**: on real drives the slowest GPS speed inside each corner is recorded. After 12 corners the plan
   follows what the driver actually does, 10 points of share lower at most, 6 higher at most.
 
@@ -131,6 +134,9 @@ media needs paid or forbidden access. Pavement condition surveys exist only as d
 The Music and apps button opens Spotify controls, once the driver has connected their own Spotify (Premium, plus a
 free app entry in Spotify's developer dashboard: the panel walks through it). It also links Waze at the route's
 finish, Spotify, and an iPhone Shortcut by name. A web page cannot start other apps by itself: the Shortcut does.
+The panel lists the steps for making that Shortcut (Open App for the detector's app, Waze and Spotify, with short
+waits, then Go to Home Screen) and the Automation that runs it when the phone connects to the car. It is made by
+hand because an iPhone only accepts shortcut files signed by a Mac or by iCloud.
 
 ## Lookout (the scanner layer)
 
