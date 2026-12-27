@@ -42,9 +42,9 @@ with sync_playwright() as p:
     feeds = []
     def feed(route):
         feeds.append(route.request.url)
-        if 'adsb.lol' in route.request.url: route.abort()
-        else: route.fulfill(status=200, content_type='application/json', headers={'access-control-allow-origin': '*'}, body=json.dumps(FEED))
-    ctx.route('https://api.adsb.lol/**', feed); ctx.route('https://opendata.adsb.fi/**', feed)
+        if 'adsb.fi' not in route.request.url: route.abort()
+        else: route.fulfill(status=200, content_type='application/json', headers={'access-control-allow-origin': '*'}, body=json.dumps({'aircraft': FEED['ac'], 'resultCount': 2}))
+    for host in ('https://opensky-network.org/**', 'https://api.adsb.lol/**', 'https://opendata.adsb.fi/**'): ctx.route(host, feed)
     bad = []
     page.on('response', lambda r: bad.append((r.status, r.url)) if r.status >= 400 and r.url.startswith(BASE) else None)
     page.add_init_script(OLD)
@@ -67,7 +67,7 @@ with sync_playwright() as p:
     quiet = page.evaluate("({ hidden: document.getElementById('lkAlert').hidden, alerts: window.__alerts.length })")
     check('aircraft listed with what it is measured from, others ignored', body.count('C-GEPS') == 1 and re.search(r'Edmonton Police Service \(Air 2\)\s+C-GEPS, Airbus Helicopters H125, 2\.\d km north, 3200 ft', body) and 'Measured from the middle of the map' in body and 'a0b1c2' not in body.lower(), body[:500])
     check('no alert without a live position', quiet['hidden'] and quiet['alerts'] == 0, quiet)
-    check('feeds asked in order with a rounded position', len(feeds) >= 2 and re.search(r'^https://api\.adsb\.lol/v2/point/42\.58/1\.5\d/7$', feeds[0]) and re.search(r'^https://opendata\.adsb\.fi/api/v2/lat/42\.58/lon/1\.5\d/dist/7$', feeds[1]), feeds[:3])
+    check('feeds asked in order with a rounded position', len(feeds) >= 3 and re.search(r'^https://opensky-network\.org/api/states/all\?lamin=42\.\d\d&lomin=1\.\d\d&lamax=42\.\d\d&lomax=1\.\d\d$', feeds[0]) and re.search(r'^https://api\.adsb\.lol/v2/point/42\.58/1\.5\d/7$', feeds[1]) and re.search(r'^https://opendata\.adsb\.fi/api/v2/lat/42\.58/lon/1\.5\d/dist/7$', feeds[2]), feeds[:4])
     page.screenshot(path=OUT + '/80-lookout-panel.png')
 
     # 3. a position, then the memory list
@@ -90,6 +90,7 @@ with sync_playwright() as p:
     al = page.evaluate("window.__alerts")
     R['aircraft alert'] = [a for a in al if 'Police aircraft' in a][0]; R['memory alert'] = [a for a in al if 'Seen here before' in a][0]
     check('aircraft alert names owner, mark, distance and direction', re.search(r'Edmonton Police Service \(Air 2\)\nC-GEPS, Airbus Helicopters H125, 5\.\d km north, 3200 ft', R['aircraft alert']), R['aircraft alert'])
+    check('feeds that refused are left alone afterwards', len(feeds) >= 4 and all('adsb.fi' in u for u in feeds[3:]), feeds[3:6])
     check('remembered place announced', '2 different days, right here' in R['memory alert'], R['memory alert'])
 
     # 6. a camera and a radio that arrive and strengthen together, and somebody's phone
@@ -124,7 +125,7 @@ with sync_playwright() as p:
     ctx2 = b.new_context(viewport={'width': 393, 'height': 852}, device_scale_factor=2, is_mobile=True, has_touch=True, geolocation={'latitude': 42.5556, 'longitude': 1.5332}, permissions=['geolocation'])
     ctx2.add_init_script(INIT); ctx2.add_init_script(BLE); ctx2.add_init_script(STANDALONE)
     ctx2.add_init_script("try { if (!localStorage.getItem('sn.settings')) localStorage.setItem('sn.settings', JSON.stringify({seenNotice: true, soundChecked: true, voice: 'system'})); } catch (e) {}")
-    ctx2.route('https://api.adsb.lol/**', feed); ctx2.route('https://opendata.adsb.fi/**', feed)
+    [ctx2.route(host, feed) for host in ('https://opensky-network.org/**', 'https://api.adsb.lol/**', 'https://opendata.adsb.fi/**')]
     app = ctx2.new_page(); app.goto(BASE + '/app/index.html'); app.wait_for_timeout(1500)
     for q in ('Ordino', 'Canillo'):
         app.locator('#q').fill(q); app.wait_for_timeout(1500)
@@ -147,7 +148,7 @@ with sync_playwright() as p:
     pts[0]['name'] = '<img src=x onerror="window.__xss=1">Start'
     payload = app.evaluate("(o) => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/, '')", {'v': 2, 'name': '<b>x</b>', 'points': pts, '__proto__x': 1})
     got2 = ctx.new_page(); got2.goto(BASE + '/app/lookout/index.html#r=' + payload); got2.wait_for_function("document.querySelector('[data-act=drive]')", timeout=25000)
-    safe = got2.evaluate("({ t: document.getElementById('sheetBody').innerText.slice(0, 140), xss: window.__xss || 0, imgs: document.querySelectorAll('#sheetBody img, .pts img').length, first: (document.querySelector('.pts') || document.getElementById('sheetBody')).innerText.slice(0, 80) })")
+    safe = got2.evaluate("({ t: document.getElementById('sheetBody').innerText.slice(0, 260), xss: window.__xss || 0, imgs: document.querySelectorAll('#sheetBody img, .pts img').length, first: (document.querySelector('.pts') || document.getElementById('sheetBody')).innerText.slice(0, 80) })")
     check('points-only hand-over is routed again, markup stays text', 'km' in safe['t'] and 'Drive' in safe['t'] and not safe['xss'] and safe['imgs'] == 0 and '<' not in safe['first'] and 'Start' in safe['first'], safe)
     R['points-only'] = safe
     # 8. the Home Screen app on a real drive: GPS is live, so the aircraft is announced there too, with no extension

@@ -1154,9 +1154,12 @@ def meteo_forecast(params):
         return bad("Latitude must be in range of -90 to 90°. Given: %s." % lat)
     if not (-180 <= lon <= 180):
         return bad("Longitude must be in range of -180 to 180°. Given: %s." % lon)
-    for block in ("hourly", "daily", "minutely_15"):
+    hourly = [v.strip() for chunk in params.get("hourly", []) for v in chunk.split(",") if v.strip()]
+    if any(v not in ("rain", "snowfall", "precipitation") for v in hourly):
+        return bad("stage-notes mock: hourly only knows rain, snowfall and precipitation")
+    for block in ("daily", "minutely_15"):
         if one(block):
-            return bad("stage-notes mock: '%s' is not implemented, only current=..." % block)
+            return bad("stage-notes mock: '%s' is not implemented, only current=... and hourly=rain,snowfall" % block)
     scenario = one("mock_scenario") or WEATHER_STATE["scenario"]
     if scenario not in WEATHER_SCENARIOS:
         return bad("stage-notes mock: unknown weather scenario '%s' (have: %s)" % (scenario, ", ".join(WEATHER_SCENARIOS)))
@@ -1209,6 +1212,18 @@ def meteo_forecast(params):
         for name in wanted:
             out["current_units"][name] = units[name]
             out["current"][name] = values[name]
+    if hourly:
+        # the last hours as the app asks for them: the same hourly amount all the way, as the scenario has it now
+        try:
+            hours = max(1, min(48, int(one("past_hours", "12")) + int(one("forecast_hours", "1"))))
+        except ValueError:
+            return bad("stage-notes mock: past_hours and forecast_hours must be whole numbers")
+        stamps = [time.strftime("%Y-%m-%dT%H:00", time.gmtime(epoch + offset - 3600 * (hours - 1 - i))) for i in range(hours)]
+        out["hourly_units"] = {"time": "iso8601"}
+        out["hourly"] = {"time": stamps}
+        for name in hourly:
+            out["hourly_units"][name] = units[name]
+            out["hourly"][name] = [values[name]] * hours
     return 200, out
 
 

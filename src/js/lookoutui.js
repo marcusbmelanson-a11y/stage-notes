@@ -13,7 +13,8 @@
   const save = () => store.set('sn.lookout', cfg);
   const reg = L.createRegistry();
   let scan = null, scanning = false, heard = 0, lastErr = '', timer = null, ticks = 0;
-  let airList = null, aircraft = [], airNote = '', airFrom = '', airPos = null, airAt = 0, airBusy = false;
+  let airList = null, aircraft = [], airNote = '', airFrom = '', airPos = null, airAt = 0, airBusy = false, airHost = '';
+  const dead = {};   // feeds that would not answer this page, and when
   // The list is measured from one spot: when that spot is no longer the right one, it is asked for again.
   const moved = (m) => { const p = place(); return !!p && (!airPos || p.from !== airPos.from || (m && L.distM(p.lat, p.lon, airPos.lat, airPos.lon) > m)); };
   let log = store.get('sn.lookout.log', []);
@@ -130,9 +131,15 @@
       if (!airList) airList = L.parseAircraft(await (await fetch(A.base + 'data/le-aircraft.tsv')).text());
       let feed = null;
       for (const url of L.feedUrls(p.lat, p.lon, cfg.airKm)) {
-        try { const r = await fetch(url); if (r.ok) { feed = await r.json(); break; } } catch (e) { /* try the next feed */ }
+        const host = url.split('/')[2];
+        if (dead[host] && Date.now() - dead[host] < 3600000) continue;   // it refused this page: leave it alone for an hour
+        try {
+          const r = await fetch(url);
+          if (r.ok) { feed = await r.json(); airHost = host; break; }
+          if (r.status === 429) { dead[host] = Date.now() - 3000000; airNote = 'The flight feed asked for a pause. Trying again in ten minutes.'; }
+        } catch (e) { dead[host] = Date.now(); }
       }
-      if (!feed) { airNote = 'The aircraft feeds are not answering.'; aircraft = []; }
+      if (!feed) { if (!/pause/.test(airNote)) airNote = 'No flight feed can be read from this connection right now.'; aircraft = []; airHost = ''; }
       else {
         airNote = '';
         aircraft = L.policeAircraft(feed, airList, p.lat, p.lon).filter((x) => x.dist <= cfg.airKm * 1000 && !x.ground);
@@ -230,7 +237,7 @@
       else if (g) { cfg[g.parentNode.dataset.lkseg] = +g.dataset.v; save(); if (g.parentNode.dataset.lkseg === 'airKm') { airAt = 0; if (cfg.aircraft) pollAircraft(); } render(true); }
     });
     render(true);
-    if (cfg.aircraft && (Date.now() - airAt > 20000 || moved(500))) pollAircraft();
+    if (cfg.aircraft && (Date.now() - airAt > 60000 || (Date.now() - airAt > 8000 && moved(500)))) pollAircraft();
   }
   document.addEventListener('click', (e) => { if (e.target.closest('[data-lookout]')) open(); });
   // Police aircraft are watched whenever the app is on screen, listening or not: this part needs no extension.
@@ -238,7 +245,9 @@
     if (!cfg.aircraft || document.visibilityState !== 'visible') return;
     const busy = scanning || panelBody() || A.app.dataset.mode !== 'plan';
     const age = Date.now() - airAt;
-    if (age > (busy ? 20000 : 60000) || (age > 5000 && moved(0))) pollAircraft();
+    // OpenSky allows a few hundred requests a day without an account: once a minute is plenty for a helicopter.
+    const every = /opensky/.test(airHost) || !airHost ? 60000 : 20000;
+    if (age > (busy ? every : 180000) || (age > 8000 && moved(0))) pollAircraft();
   }, 4000);
   A.app.dataset.lk = 'off';
   self.SNLookoutUI = { open, start, stop, state: () => ({ scanning, heard, flagged: reg.flagged(Date.now()).length, vehicles: reg.vehicles(Date.now()).length, aircraft: aircraft.length, log: log.length }) };

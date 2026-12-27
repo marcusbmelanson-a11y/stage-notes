@@ -46,7 +46,7 @@
   const NOTE_DEFAULTS = {
     detail: 'all',       // 'all' every corner, 'smart' skip corners that need no slowing at the limit, 'tight' grades 1 to 4
     turns: true, bumps: true, cameras: true, surface: true, tunnels: true, bridges: false,
-    rail: true, grid: true, ford: true, limits: false, caution: true
+    rail: true, grid: true, ford: true, limits: false, caution: true, misc: true
   };
 
   function clamp(x, a, b) { return x < a ? a : x > b ? b : x; }
@@ -486,7 +486,9 @@
     dirt: 'dirt', path: 'dirt', impassable: 'dirt',
     asphalt: 'asphalt', rough: 'rough'
   };
-  const HAZARD_TOL = { camera: 45, bump: 10, dip: 10, chicane: 12, narrows: 12, rumble: 10, rail: 12, grid: 10, ford: 12 };
+  const HAZARD_TOL = { camera: 45, bump: 10, dip: 10, chicane: 12, narrows: 12, rumble: 10, rail: 12, grid: 10, ford: 12,
+    pothole: 14, animals: 30, rocks: 30, slippery: 25, redlight: 32, roadwork: 60, closed: 60 };
+  const angDiff = (a, b) => Math.abs(((a - b) % 360 + 540) % 360 - 180);
 
   function mergeRuns(items, sameKey, minLen) {
     // items: [{s0, s1, key}] in road order. Short runs are folded into their neighbours.
@@ -581,12 +583,14 @@
         const tol = HAZARD_TOL[h.type];
         if (!tol) continue;
         for (const hit of findOnPath(path, index, h.lat, h.lon, tol)) {
-          route.hazards.push({ type: h.type, s: hit.s, off: hit.d, lat: h.lat, lon: h.lon, id: h.id });
+          // a device that watches one approach only counts when the road is driven that way
+          if (h.dir != null && angDiff(pointAt(path, hit.s).bearing, h.dir) > 65) continue;
+          route.hazards.push({ type: h.type, s: hit.s, off: hit.d, lat: h.lat, lon: h.lon, id: h.id, label: h.label || null });
         }
       }
       route.hazards.sort((a, b) => a.s - b.s);
       // the same thing mapped twice, or two cameras for the two directions
-      route.hazards = route.hazards.filter((h, i, arr) => !arr.slice(Math.max(0, i - 4), i).some(p => p.type === h.type && h.s - p.s < (h.type === 'camera' ? 60 : 8)));
+      route.hazards = route.hazards.filter((h, i, arr) => !arr.slice(Math.max(0, i - 4), i).some(p => p.type === h.type && h.s - p.s < (h.type === 'camera' || h.type === 'redlight' ? 60 : h.type === 'roadwork' || h.type === 'closed' ? 400 : 8)));
     }
 
     route.limitAt = (s) => { for (const r of route.limitRuns) { if (s >= r.s0 && s < r.s1) return r.kph; } return null; };
@@ -594,9 +598,31 @@
     route.pointAt = (s) => pointAt(path, s);
     route.slice = (s0, s1) => slice(path, s0, s1);
 
+    cornerSpeeds(route, opts.speeds);
     buildNotes(route, opts.notes);
     route.summary = summarize(route);
     return route;
+  }
+
+  // ------------------------------------------------------------------ corner entry speeds
+  /**
+   * An entry speed for every corner: the speed at which the driven radius asks for the sideways pull the driver
+   * has chosen (p.aLat, m/s2), never above the posted limit. Without p the corners carry no speed.
+   * p: { aLat, aLoose (on gravel or dirt), capKph (when no limit is known) }
+   * Sets on each corner: vEntry (m/s), limited (true when the limit, not the corner, sets the speed).
+   */
+  function cornerSpeeds(route, p) {
+    route.speedOpt = p || null;
+    for (const c of route.corners) {
+      if (!p || !(p.aLat > 0)) { delete c.vEntry; delete c.limited; continue; }
+      const cat = route.surfaceAt ? route.surfaceAt((c.s0 + c.s1) / 2) : null;
+      const a = (cat === 'gravel' || cat === 'dirt') && p.aLoose > 0 ? Math.min(p.aLat, p.aLoose) : cat === 'rough' ? p.aLat * 0.9 : p.aLat;
+      const lim = route.limitAt ? (route.limitAt(c.sApex != null ? c.sApex : c.s0) || route.limitAt(c.s0)) : null;
+      const cap = (lim || p.capKph || 80) / 3.6;
+      const v = Math.sqrt(a * Math.max(4, c.rEff));
+      c.limited = v >= cap; c.limitKnown = !!lim;
+      c.vEntry = Math.min(v, cap);
+    }
   }
 
   // ------------------------------------------------------------------ notes
@@ -687,9 +713,10 @@
         for (let k = i + 1; k <= j; k++) if (hz[k].type === 'bump') hz[k]._skip = true;
         continue;
       }
-      const on = { dip: o.bumps, chicane: o.bumps, narrows: o.bumps, rumble: o.bumps, camera: o.cameras, rail: o.rail, grid: o.grid, ford: o.ford }[h.type];
+      const on = { dip: o.bumps, chicane: o.bumps, narrows: o.bumps, rumble: o.bumps, camera: o.cameras, redlight: o.cameras, rail: o.rail, grid: o.grid, ford: o.ford,
+        pothole: o.misc, animals: o.misc, rocks: o.misc, slippery: o.misc, roadwork: o.misc, closed: true }[h.type];
       if (!on) continue;
-      notes.push({ s: h.s, s1: h.s, kind: 'hazard', hz: h.type, tokens: [{ t: 'h', k: h.type }] });
+      notes.push({ s: h.s, s1: h.s, kind: 'hazard', hz: h.type, label: h.label || null, tokens: [{ t: 'h', k: h.type }] });
     }
     for (const h of hz) delete h._skip;
     if (o.surface) {
@@ -743,7 +770,8 @@
     return {
       km, corners: total, byGrade, hairpins, squares,
       perKm: km > 0 ? total / km : 0, degPerKm: km > 0 ? turnDeg / km : 0,
-      bumps: count('bump') + count('dip') + count('rumble'), cameras: count('camera'),
+      bumps: count('bump') + count('dip') + count('rumble'), cameras: count('camera'), redlights: count('redlight'),
+      rough: count('pothole') + count('slippery') + count('rocks'), works: count('roadwork') + count('closed'), animals: count('animals'),
       chicanes: count('chicane') + count('narrows'), rail: count('rail'), grids: count('grid'), fords: count('ford'),
       bridges: route.bridges.length, tunnels: route.tunnels.length, roundabouts: route.rbtSpans.length,
       surface, surfaceKnown: surfTotal > 0,
@@ -758,7 +786,8 @@
   const MOD_WORD = V.MODS;
   const HZ_KEY = { bump: 'h:bump', bumps: 'h:bumps', dip: 'h:dip', rumble: 'h:rumble', chicane: 'h:chicane', narrows: 'h:narrows',
     camera: 'h:camera', bridge: 'h:bridge', tunnel: 'h:tunnel', rail: 'h:rail', grid: 'h:grid', ford: 'h:ford',
-    gravel: 'h:gravel', dirt: 'h:dirt', asphalt: 'h:asphalt', rough: 'h:rough', cobbles: 'h:cobbles' };
+    gravel: 'h:gravel', dirt: 'h:dirt', asphalt: 'h:asphalt', rough: 'h:rough', cobbles: 'h:cobbles',
+    pothole: 'h:pothole', animals: 'h:animals', rocks: 'h:rocks', slippery: 'h:slippery', redlight: 'h:redlight', roadwork: 'h:roadwork', closed: 'h:closed' };
 
   function phrase(key) { return (V.VOCAB[key] || '').replace(/[.!]$/, ''); }
 
@@ -803,6 +832,10 @@
       } else if (tk.t === 'l') {
         const n = V.snapLimit(tk.v);
         if (n) { text.push('Limit ' + n); clips.push('l:' + n); label.push('Limit ' + n); }
+      } else if (tk.t === 'v') {
+        // the entry speed of the corner just named, in the driver's unit
+        const n = V.snapLimit(tk.v);
+        if (n) { text.push('at ' + n); clips.push('v:' + n); label.push('@' + n); }
       } else if (tk.t === 'caution') {
         text.push('Caution'); clips.push('h:caution'); label.push('!');
       } else if (tk.t === 'y') {
@@ -851,19 +884,34 @@
    * opt: { lead: seconds of warning before a corner (default 6.5), maxItems: calls per breath (default 3) }
    */
   function createScheduler(route, opt) {
-    const o = Object.assign({ lead: 6.5, maxItems: 3 }, opt);
+    // brake: the slowing the driver finds comfortable (m/s2); tSay, tReact: seconds to hear the call and to act on it
+    const o = Object.assign({ lead: 6.5, maxItems: 3, brake: 2.5, tSay: 1.6, tReact: 1.2 }, opt);
     let notes = route.notes;
     let done = new Uint8Array(notes.length);
     let base = 0, ahead = 0;
     let lastSpoken = null, lastTime = -1e9;
 
     function trig(n, v) {
-      const L = n.kind === 'hazard' ? (n.hz === 'camera' ? LEAD.camera : LEAD.hazard) : n.kind === 'nav' ? (n.nav === 'finish' || n.nav === 'checkpoint' ? LEAD.corner : LEAD.nav) : LEAD.corner;
-      return clamp(v * o.lead * L.k, L.min, L.max);
+      const L = n.kind === 'hazard' ? (n.hz === 'camera' || n.hz === 'redlight' ? LEAD.camera : LEAD.hazard) : n.kind === 'nav' ? (n.nav === 'finish' || n.nav === 'checkpoint' ? LEAD.corner : LEAD.nav) : LEAD.corner;
+      let d = v * o.lead * L.k;
+      // The faster the car and the slower the thing ahead, the more road it takes to slow down in comfort:
+      // the call has to be heard and acted on, then the speed has to come off.
+      const vt = targetSpeed(n);
+      if (vt != null && v > vt && o.brake > 0) d = Math.max(d, v * (o.tSay + o.tReact) + (v * v - vt * vt) / (2 * o.brake));
+      return clamp(d, L.min, L.max);
+    }
+    /** The speed a note asks for, where it asks for one (m/s). */
+    function targetSpeed(n) {
+      if (n.kind === 'corner') return n.corner && n.corner.vEntry != null ? n.corner.vEntry : null;
+      if (n.kind === 'hazard') return n.hz === 'bump' || n.hz === 'dip' || n.hz === 'grid' || n.hz === 'pothole' ? 7 : n.hz === 'rail' || n.hz === 'ford' ? 8.3 : n.hz === 'closed' ? 0 : null;
+      if (n.kind === 'nav') return n.nav === 'finish' ? 0 : n.nav === 'rbt' ? 7 : /^(turn|uturn)/.test(n.nav || '') ? 5.5 : null;
+      return null;
     }
 
     return {
       setOptions(p) { Object.assign(o, p); },
+      /** How far before a note it is called at this speed (m): for tests and for the screen. */
+      leadFor(n, v) { return trig(n, Math.max(v || 0, 1.5)); },
       /** Start (or restart) from a position: everything behind it is treated as already passed. */
       reset(s, isDone) {
         notes = route.notes; done = new Uint8Array(notes.length); base = 0; ahead = 0; lastSpoken = null; lastTime = -1e9;
@@ -923,10 +971,11 @@
         const linked = lastSpoken && now != null && now - lastTime < 8000 && first.s - lastSpoken.s1 < 25 && first.id === lastSpoken.id + 1;
         if (linked) tokens.push({ t: 'k', w: 'into' });
         else if (d0 >= 35) tokens.push({ t: 'd', m: d0 });
-        tokens.push.apply(tokens, first.tokens);
+        const extra = (n) => { const t = o.speedToken && o.speedToken(n, v); if (t) tokens.push(t); };
+        tokens.push.apply(tokens, first.tokens); extra(first);
         for (let k = 1; k < items.length; k++) {
           tokens.push.apply(tokens, linkTokens(Math.max(0, items[k].s - items[k - 1].s1)));
-          tokens.push.apply(tokens, items[k].tokens);
+          tokens.push.apply(tokens, items[k].tokens); extra(items[k]);
         }
         lastSpoken = items[items.length - 1]; lastTime = now == null ? lastTime : now;
         return { tokens, notes: items, s: first.s, sEnd: lastSpoken.s1 };
@@ -1178,6 +1227,14 @@
         else if (/chicane/.test(v)) type = 'chicane';
         else if (/choker/.test(v)) type = 'narrows';
         else if (/rumble_strip/.test(v)) type = 'rumble';
+      } else if (t.hazard) {
+        const v = String(t.hazard);
+        if (/pothole|hole|damaged_road|frost_heave|bad_road/.test(v)) type = 'pothole';
+        else if (/^bump/.test(v)) type = 'bump';
+        else if (/^dip/.test(v)) type = 'dip';
+        else if (/animal|deer|moose|wildlife|cattle|horse/.test(v)) type = 'animals';
+        else if (/rock|landslide|avalanche/.test(v)) type = 'rocks';
+        else if (/slippery|ice|loose_gravel/.test(v)) type = 'slippery';
       } else if (t.railway === 'level_crossing') type = 'rail';
       else if (t.barrier === 'cattle_grid') type = 'grid';
       else if (t.ford && t.ford !== 'no') type = 'ford';
@@ -1216,6 +1273,6 @@
     analyzeRoute, buildNotes, summarize,
     render, roadbook, linkTokens, noteAnchor,
     createScheduler, createMatcher, createSimulator, speedProfile,
-    fromValhalla, fromOsrm, hazardsFromOverpass
+    fromValhalla, fromOsrm, hazardsFromOverpass, cornerSpeeds
   };
 });

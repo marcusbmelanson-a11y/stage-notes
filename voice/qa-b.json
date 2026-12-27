@@ -4,24 +4,24 @@
  "file": "voice-b.mp3",
  "method": "each clip is cut from the decoded mp3 with the table's [start, duration], padded with silence and transcribed with sherpa-onnx; texts are compared after lowercasing, removing punctuation, spelling digits out and merging homophones. how: 'parakeet' = heard correctly by Parakeet TDT 0.6b v2 (every clip is tried), 'whisper' = not by Parakeet but by Whisper small.en, 'context:...' = by neither on its own, only when played between two other clips; pass=false = none of these.",
  "summary": {
-  "clips": 189,
+  "clips": 214,
   "asr": {
-   "passed": 189,
-   "parakeet": 180,
+   "passed": 214,
+   "parakeet": 207,
    "whisper": 4,
-   "context": 5,
+   "context": 3,
    "failed": []
   },
   "duration": {
    "min": 0.517,
-   "median": 0.956,
+   "median": 0.942,
    "max": 2.941,
-   "mean": 0.982,
-   "total": 185.6
+   "mean": 0.972,
+   "total": 207.9
   },
   "peak": {
-   "max": 0.931,
-   "maxDb": -0.62
+   "max": 0.956,
+   "maxDb": -0.39
   },
   "rmsDb": {
    "min": -16.7,
@@ -29,9 +29,9 @@
    "max": -14.4
   },
   "lufs": {
-   "min": -14.6,
+   "min": -14.7,
    "median": -14.5,
-   "max": -14.3
+   "max": -14.2
   },
   "gapPeakDb": -68.2,
   "problems": []
@@ -689,15 +689,16 @@
   },
   "c:R1:l": {
    "expected": "Right one, long.",
-   "heard": "Write one long.",
+   "heard": "Right one long.",
    "pass": true,
    "how": "parakeet",
-   "duration": 0.994,
-   "peak": 0.843,
+   "duration": 0.954,
+   "peak": 0.903,
    "rmsDb": -15.1,
-   "lufs": -14.5,
+   "lufs": -14.4,
+   "synthesized": "Right one long.",
    "asr": {
-    "parakeet": "Write one long."
+    "parakeet": "Right one long."
    }
   },
   "c:R1:v": {
@@ -705,10 +706,11 @@
    "heard": "Write one very long.",
    "pass": true,
    "how": "parakeet",
-   "duration": 1.251,
-   "peak": 0.853,
+   "duration": 1.195,
+   "peak": 0.956,
    "rmsDb": -14.8,
    "lufs": -14.5,
+   "synthesized": "Right one very long.",
    "asr": {
     "parakeet": "Write one very long."
    }
@@ -719,9 +721,9 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.722,
-   "peak": 0.866,
+   "peak": 0.865,
    "rmsDb": -15.7,
-   "lufs": -14.5,
+   "lufs": -14.4,
    "asr": {
     "parakeet": "Right too."
    }
@@ -732,9 +734,9 @@
    "pass": true,
    "how": "parakeet",
    "duration": 1.07,
-   "peak": 0.881,
+   "peak": 0.89,
    "rmsDb": -15.3,
-   "lufs": -14.4,
+   "lufs": -14.5,
    "asr": {
     "parakeet": "Write two titans."
    }
@@ -745,9 +747,9 @@
    "pass": true,
    "how": "parakeet",
    "duration": 1.112,
-   "peak": 0.871,
+   "peak": 0.898,
    "rmsDb": -15.2,
-   "lufs": -14.5,
+   "lufs": -14.4,
    "asr": {
     "parakeet": "Right 2 opens."
    }
@@ -758,7 +760,7 @@
    "pass": true,
    "how": "parakeet",
    "duration": 1.004,
-   "peak": 0.86,
+   "peak": 0.856,
    "rmsDb": -15.3,
    "lufs": -14.5,
    "asr": {
@@ -771,7 +773,7 @@
    "pass": true,
    "how": "parakeet",
    "duration": 1.282,
-   "peak": 0.876,
+   "peak": 0.86,
    "rmsDb": -14.9,
    "lufs": -14.5,
    "asr": {
@@ -784,7 +786,7 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.743,
-   "peak": 0.865,
+   "peak": 0.896,
    "rmsDb": -15.2,
    "lufs": -14.5,
    "asr": {
@@ -793,15 +795,15 @@
   },
   "c:R3:t": {
    "expected": "Right three, tightens.",
-   "heard": "Right three Titans.",
+   "heard": "Write three Titans.",
    "pass": true,
    "how": "parakeet",
    "duration": 1.167,
-   "peak": 0.887,
+   "peak": 0.864,
    "rmsDb": -15.2,
    "lufs": -14.4,
    "asr": {
-    "parakeet": "Right three Titans."
+    "parakeet": "Write three Titans."
    }
   },
   "c:R3:o": {
@@ -810,9 +812,9 @@
    "pass": true,
    "how": "parakeet",
    "duration": 1.175,
-   "peak": 0.877,
+   "peak": 0.917,
    "rmsDb": -14.8,
-   "lufs": -14.5,
+   "lufs": -14.4,
    "asr": {
     "parakeet": "Right 3 opens."
    }
@@ -823,9 +825,9 @@
    "pass": true,
    "how": "parakeet",
    "duration": 1.038,
-   "peak": 0.884,
+   "peak": 0.88,
    "rmsDb": -14.9,
-   "lufs": -14.4,
+   "lufs": -14.5,
    "asr": {
     "parakeet": "Write 3 long."
    }
@@ -836,37 +838,37 @@
    "pass": true,
    "how": "parakeet",
    "duration": 1.305,
-   "peak": 0.864,
+   "peak": 0.91,
    "rmsDb": -14.5,
-   "lufs": -14.5,
+   "lufs": -14.4,
    "asr": {
     "parakeet": "Write 3 very long."
    }
   },
   "c:R4": {
    "expected": "Right four.",
-   "heard": "Right four.",
+   "heard": "Right 4.",
    "pass": true,
    "how": "parakeet",
    "duration": 0.759,
-   "peak": 0.893,
+   "peak": 0.857,
    "rmsDb": -14.9,
    "lufs": -14.5,
    "asr": {
-    "parakeet": "Right four."
+    "parakeet": "Right 4."
    }
   },
   "c:R4:t": {
    "expected": "Right four, tightens.",
-   "heard": "Right four titans.",
+   "heard": "Right four Titans.",
    "pass": true,
    "how": "parakeet",
    "duration": 1.125,
-   "peak": 0.865,
+   "peak": 0.883,
    "rmsDb": -15.2,
-   "lufs": -14.4,
+   "lufs": -14.5,
    "asr": {
-    "parakeet": "Right four titans."
+    "parakeet": "Right four Titans."
    }
   },
   "c:R4:o": {
@@ -875,7 +877,7 @@
    "pass": true,
    "how": "parakeet",
    "duration": 1.175,
-   "peak": 0.864,
+   "peak": 0.886,
    "rmsDb": -14.8,
    "lufs": -14.4,
    "asr": {
@@ -884,15 +886,15 @@
   },
   "c:R4:l": {
    "expected": "Right four, long.",
-   "heard": "Right four long.",
+   "heard": "Right 4 long.",
    "pass": true,
    "how": "parakeet",
    "duration": 1.029,
-   "peak": 0.891,
-   "rmsDb": -14.8,
-   "lufs": -14.5,
+   "peak": 0.924,
+   "rmsDb": -14.7,
+   "lufs": -14.4,
    "asr": {
-    "parakeet": "Right four long."
+    "parakeet": "Right 4 long."
    }
   },
   "c:R4:v": {
@@ -901,7 +903,7 @@
    "pass": true,
    "how": "parakeet",
    "duration": 1.279,
-   "peak": 0.873,
+   "peak": 0.848,
    "rmsDb": -14.5,
    "lufs": -14.5,
    "asr": {
@@ -914,7 +916,7 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.804,
-   "peak": 0.869,
+   "peak": 0.873,
    "rmsDb": -15.2,
    "lufs": -14.4,
    "asr": {
@@ -929,7 +931,7 @@
    "duration": 1.2,
    "peak": 0.894,
    "rmsDb": -15.3,
-   "lufs": -14.4,
+   "lufs": -14.5,
    "asr": {
     "parakeet": "Right five Titans."
    }
@@ -940,9 +942,9 @@
    "pass": true,
    "how": "parakeet",
    "duration": 1.175,
-   "peak": 0.918,
-   "rmsDb": -14.6,
-   "lufs": -14.3,
+   "peak": 0.884,
+   "rmsDb": -14.7,
+   "lufs": -14.4,
    "asr": {
     "parakeet": "Right 5 opens."
    }
@@ -953,7 +955,7 @@
    "pass": true,
    "how": "parakeet",
    "duration": 1.042,
-   "peak": 0.853,
+   "peak": 0.864,
    "rmsDb": -14.7,
    "lufs": -14.4,
    "asr": {
@@ -966,7 +968,7 @@
    "pass": true,
    "how": "parakeet",
    "duration": 1.275,
-   "peak": 0.877,
+   "peak": 0.874,
    "rmsDb": -14.4,
    "lufs": -14.4,
    "asr": {
@@ -979,9 +981,9 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.797,
-   "peak": 0.863,
-   "rmsDb": -15.7,
-   "lufs": -14.5,
+   "peak": 0.92,
+   "rmsDb": -15.6,
+   "lufs": -14.4,
    "asr": {
     "parakeet": "Right six."
    }
@@ -992,9 +994,9 @@
    "pass": true,
    "how": "parakeet",
    "duration": 1.163,
-   "peak": 0.867,
-   "rmsDb": -15.5,
-   "lufs": -14.5,
+   "peak": 0.902,
+   "rmsDb": -15.4,
+   "lufs": -14.4,
    "asr": {
     "parakeet": "Right six Titans"
    }
@@ -1005,7 +1007,7 @@
    "pass": true,
    "how": "parakeet",
    "duration": 1.171,
-   "peak": 0.899,
+   "peak": 0.875,
    "rmsDb": -15.2,
    "lufs": -14.4,
    "asr": {
@@ -1018,7 +1020,7 @@
    "pass": true,
    "how": "parakeet",
    "duration": 1.052,
-   "peak": 0.868,
+   "peak": 0.86,
    "rmsDb": -15.1,
    "lufs": -14.5,
    "asr": {
@@ -1031,7 +1033,7 @@
    "pass": true,
    "how": "parakeet",
    "duration": 1.287,
-   "peak": 0.898,
+   "peak": 0.855,
    "rmsDb": -14.9,
    "lufs": -14.5,
    "asr": {
@@ -1044,11 +1046,11 @@
    "pass": true,
    "how": "whisper",
    "duration": 0.915,
-   "peak": 0.878,
+   "peak": 0.859,
    "rmsDb": -15.5,
-   "lufs": -14.4,
+   "lufs": -14.5,
    "asr": {
-    "parakeet": "Herr Pinwright",
+    "parakeet": "Herpin Wright",
     "whisper": "Hairpin right"
    }
   },
@@ -1058,7 +1060,7 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.832,
-   "peak": 0.842,
+   "peak": 0.852,
    "rmsDb": -15.6,
    "lufs": -14.5,
    "asr": {
@@ -1071,9 +1073,9 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.775,
-   "peak": 0.873,
-   "rmsDb": -15.3,
-   "lufs": -14.5,
+   "peak": 0.92,
+   "rmsDb": -15.2,
+   "lufs": -14.4,
    "asr": {
     "parakeet": "Easy right."
    }
@@ -1084,7 +1086,7 @@
    "pass": true,
    "how": "parakeet",
    "duration": 1.179,
-   "peak": 0.886,
+   "peak": 0.879,
    "rmsDb": -15.4,
    "lufs": -14.5,
    "asr": {
@@ -1097,8 +1099,8 @@
    "pass": true,
    "how": "parakeet",
    "duration": 1.183,
-   "peak": 0.871,
-   "rmsDb": -15.2,
+   "peak": 0.886,
+   "rmsDb": -15.1,
    "lufs": -14.4,
    "asr": {
     "parakeet": "Easy Right opens."
@@ -1110,7 +1112,7 @@
    "pass": true,
    "how": "parakeet",
    "duration": 1.046,
-   "peak": 0.87,
+   "peak": 0.871,
    "rmsDb": -15.0,
    "lufs": -14.5,
    "asr": {
@@ -1123,7 +1125,7 @@
    "pass": true,
    "how": "parakeet",
    "duration": 1.304,
-   "peak": 0.861,
+   "peak": 0.892,
    "rmsDb": -15.0,
    "lufs": -14.4,
    "asr": {
@@ -1145,15 +1147,15 @@
   },
   "s:R:med:t": {
    "expected": "Medium right, tightens.",
-   "heard": "Medium right titans.",
+   "heard": "Medium right tightens.",
    "pass": true,
    "how": "parakeet",
    "duration": 1.245,
-   "peak": 0.886,
+   "peak": 0.882,
    "rmsDb": -15.1,
    "lufs": -14.4,
    "asr": {
-    "parakeet": "Medium right titans."
+    "parakeet": "Medium right tightens."
    }
   },
   "s:R:med:o": {
@@ -1162,8 +1164,8 @@
    "pass": true,
    "how": "parakeet",
    "duration": 1.318,
-   "peak": 0.891,
-   "rmsDb": -14.9,
+   "peak": 0.882,
+   "rmsDb": -15.0,
    "lufs": -14.4,
    "asr": {
     "parakeet": "Medium right opens."
@@ -1175,7 +1177,7 @@
    "pass": true,
    "how": "parakeet",
    "duration": 1.166,
-   "peak": 0.868,
+   "peak": 0.904,
    "rmsDb": -14.8,
    "lufs": -14.4,
    "asr": {
@@ -1188,8 +1190,8 @@
    "pass": true,
    "how": "parakeet",
    "duration": 1.409,
-   "peak": 0.863,
-   "rmsDb": -14.7,
+   "peak": 0.866,
+   "rmsDb": -14.8,
    "lufs": -14.5,
    "asr": {
     "parakeet": "Medium right very long."
@@ -1201,9 +1203,9 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.729,
-   "peak": 0.867,
+   "peak": 0.879,
    "rmsDb": -15.2,
-   "lufs": -14.5,
+   "lufs": -14.4,
    "asr": {
     "parakeet": "Tight right."
    }
@@ -1214,9 +1216,9 @@
    "pass": true,
    "how": "parakeet",
    "duration": 1.127,
-   "peak": 0.873,
-   "rmsDb": -15.1,
-   "lufs": -14.5,
+   "peak": 0.894,
+   "rmsDb": -15.0,
+   "lufs": -14.4,
    "asr": {
     "parakeet": "Tight right tightens."
    }
@@ -1227,8 +1229,8 @@
    "pass": true,
    "how": "parakeet",
    "duration": 1.136,
-   "peak": 0.887,
-   "rmsDb": -14.8,
+   "peak": 0.859,
+   "rmsDb": -14.9,
    "lufs": -14.5,
    "asr": {
     "parakeet": "Tight right opens."
@@ -1240,8 +1242,8 @@
    "pass": true,
    "how": "parakeet",
    "duration": 1.019,
-   "peak": 0.86,
-   "rmsDb": -15.1,
+   "peak": 0.864,
+   "rmsDb": -15.2,
    "lufs": -14.5,
    "asr": {
     "parakeet": "Tight right long."
@@ -1253,7 +1255,7 @@
    "pass": true,
    "how": "parakeet",
    "duration": 1.26,
-   "peak": 0.876,
+   "peak": 0.877,
    "rmsDb": -15.0,
    "lufs": -14.5,
    "asr": {
@@ -1266,9 +1268,9 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.651,
-   "peak": 0.905,
-   "rmsDb": -14.7,
-   "lufs": -14.5,
+   "peak": 0.933,
+   "rmsDb": -14.5,
+   "lufs": -14.2,
    "asr": {
     "parakeet": "Titans"
    }
@@ -1279,9 +1281,9 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.664,
-   "peak": 0.899,
-   "rmsDb": -14.8,
-   "lufs": -14.5,
+   "peak": 0.954,
+   "rmsDb": -14.7,
+   "lufs": -14.3,
    "asr": {
     "parakeet": "Opens"
    }
@@ -1292,8 +1294,8 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.586,
-   "peak": 0.866,
-   "rmsDb": -15.3,
+   "peak": 0.87,
+   "rmsDb": -15.2,
    "lufs": -14.5,
    "asr": {
     "parakeet": "Long"
@@ -1305,7 +1307,7 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.776,
-   "peak": 0.858,
+   "peak": 0.849,
    "rmsDb": -15.2,
    "lufs": -14.4,
    "asr": {
@@ -1318,9 +1320,9 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.633,
-   "peak": 0.795,
+   "peak": 0.802,
    "rmsDb": -14.9,
-   "lufs": -14.4,
+   "lufs": -14.5,
    "asr": {
     "parakeet": "In two"
    }
@@ -1331,7 +1333,7 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.517,
-   "peak": 0.829,
+   "peak": 0.882,
    "rmsDb": -14.7,
    "lufs": -14.4,
    "asr": {
@@ -1344,7 +1346,7 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.652,
-   "peak": 0.869,
+   "peak": 0.872,
    "rmsDb": -14.9,
    "lufs": -14.5,
    "asr": {
@@ -1353,15 +1355,15 @@
   },
   "d:30": {
    "expected": "Thirty.",
-   "heard": "thirty",
+   "heard": "thirty.",
    "pass": true,
    "how": "parakeet",
    "duration": 0.636,
-   "peak": 0.804,
+   "peak": 0.81,
    "rmsDb": -15.6,
    "lufs": -14.5,
    "asr": {
-    "parakeet": "thirty"
+    "parakeet": "thirty."
    }
   },
   "d:40": {
@@ -1370,8 +1372,8 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.648,
-   "peak": 0.843,
-   "rmsDb": -15.4,
+   "peak": 0.868,
+   "rmsDb": -15.3,
    "lufs": -14.4,
    "asr": {
     "parakeet": "Forty"
@@ -1383,9 +1385,9 @@
    "pass": true,
    "how": "context:parakeet",
    "duration": 0.66,
-   "peak": 0.872,
+   "peak": 0.85,
    "rmsDb": -15.9,
-   "lufs": -14.4,
+   "lufs": -14.5,
    "asr": {
     "parakeet": "Fifteen",
     "whisper": "15."
@@ -1412,12 +1414,12 @@
    "pass": true,
    "how": "context:parakeet",
    "duration": 0.702,
-   "peak": 0.857,
-   "rmsDb": -15.4,
-   "lufs": -14.6,
+   "peak": 0.862,
+   "rmsDb": -15.3,
+   "lufs": -14.4,
    "asr": {
     "parakeet": "Sixteen",
-    "whisper": "16."
+    "whisper": "16"
    },
    "context": [
     {
@@ -1426,7 +1428,7 @@
       "c:R5"
      ],
      "heard": {
-      "parakeet": "Left 4, 60, right 5.",
+      "parakeet": "Left four, sixty, right five.",
       "whisper": "Left 4, 60, right 5, 60, right 5, 60, right 5, 60"
      },
      "ok": [
@@ -1437,33 +1439,16 @@
   },
   "d:70": {
    "expected": "Seventy.",
-   "heard": "17.",
+   "heard": "Seventy",
    "pass": true,
-   "how": "context:parakeet+whisper",
+   "how": "parakeet",
    "duration": 0.717,
-   "peak": 0.866,
-   "rmsDb": -15.3,
-   "lufs": -14.6,
+   "peak": 0.891,
+   "rmsDb": -15.1,
+   "lufs": -14.4,
    "asr": {
-    "parakeet": "17.",
-    "whisper": "17."
-   },
-   "context": [
-    {
-     "carriers": [
-      "c:L4",
-      "c:R5"
-     ],
-     "heard": {
-      "parakeet": "Left four, seventy, right five.",
-      "whisper": "Left 4, 70, right 5,"
-     },
-     "ok": [
-      "parakeet",
-      "whisper"
-     ]
-    }
-   ]
+    "parakeet": "Seventy"
+   }
   },
   "d:80": {
    "expected": "Eighty.",
@@ -1471,9 +1456,9 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.536,
-   "peak": 0.811,
-   "rmsDb": -15.0,
-   "lufs": -14.5,
+   "peak": 0.816,
+   "rmsDb": -14.9,
+   "lufs": -14.4,
    "asr": {
     "parakeet": "eighty"
    }
@@ -1484,7 +1469,7 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.616,
-   "peak": 0.883,
+   "peak": 0.876,
    "rmsDb": -15.0,
    "lufs": -14.5,
    "asr": {
@@ -1495,14 +1480,13 @@
    "expected": "One hundred.",
    "heard": "100",
    "pass": true,
-   "how": "whisper",
+   "how": "parakeet",
    "duration": 0.871,
-   "peak": 0.859,
+   "peak": 0.866,
    "rmsDb": -14.6,
-   "lufs": -14.4,
+   "lufs": -14.5,
    "asr": {
-    "parakeet": "",
-    "whisper": "100"
+    "parakeet": "100"
    }
   },
   "d:120": {
@@ -1511,7 +1495,7 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.843,
-   "peak": 0.854,
+   "peak": 0.856,
    "rmsDb": -15.0,
    "lufs": -14.5,
    "asr": {
@@ -1524,9 +1508,9 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.856,
-   "peak": 0.885,
+   "peak": 0.867,
    "rmsDb": -15.4,
-   "lufs": -14.5,
+   "lufs": -14.4,
    "asr": {
     "parakeet": "150"
    }
@@ -1537,7 +1521,7 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.823,
-   "peak": 0.885,
+   "peak": 0.851,
    "rmsDb": -14.6,
    "lufs": -14.5,
    "asr": {
@@ -1550,24 +1534,24 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.783,
-   "peak": 0.874,
+   "peak": 0.867,
    "rmsDb": -15.4,
-   "lufs": -14.4,
+   "lufs": -14.5,
    "asr": {
     "parakeet": "250."
    }
   },
   "d:300": {
    "expected": "Three hundred.",
-   "heard": "300",
+   "heard": "300.",
    "pass": true,
    "how": "parakeet",
    "duration": 0.856,
-   "peak": 0.881,
+   "peak": 0.865,
    "rmsDb": -14.7,
-   "lufs": -14.4,
+   "lufs": -14.5,
    "asr": {
-    "parakeet": "300"
+    "parakeet": "300."
    }
   },
   "d:350": {
@@ -1576,9 +1560,9 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.847,
-   "peak": 0.905,
-   "rmsDb": -15.5,
-   "lufs": -14.4,
+   "peak": 0.868,
+   "rmsDb": -15.6,
+   "lufs": -14.6,
    "asr": {
     "parakeet": "350"
    }
@@ -1587,13 +1571,14 @@
    "expected": "Four hundred.",
    "heard": "400",
    "pass": true,
-   "how": "parakeet",
+   "how": "whisper",
    "duration": 0.904,
-   "peak": 0.845,
+   "peak": 0.847,
    "rmsDb": -14.8,
    "lufs": -14.4,
    "asr": {
-    "parakeet": "400"
+    "parakeet": "",
+    "whisper": "400"
    }
   },
   "d:450": {
@@ -1602,9 +1587,9 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.902,
-   "peak": 0.839,
-   "rmsDb": -16.2,
-   "lufs": -14.5,
+   "peak": 0.85,
+   "rmsDb": -16.1,
+   "lufs": -14.4,
    "asr": {
     "parakeet": "450."
    }
@@ -1615,9 +1600,9 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.928,
-   "peak": 0.879,
-   "rmsDb": -14.7,
-   "lufs": -14.4,
+   "peak": 0.857,
+   "rmsDb": -14.8,
+   "lufs": -14.5,
    "asr": {
     "parakeet": "500."
    }
@@ -1628,7 +1613,7 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.873,
-   "peak": 0.862,
+   "peak": 0.857,
    "rmsDb": -15.1,
    "lufs": -14.5,
    "asr": {
@@ -1641,9 +1626,9 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.97,
-   "peak": 0.914,
+   "peak": 0.866,
    "rmsDb": -14.7,
-   "lufs": -14.5,
+   "lufs": -14.4,
    "asr": {
     "parakeet": "seven hundred"
    }
@@ -1654,7 +1639,7 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.782,
-   "peak": 0.889,
+   "peak": 0.847,
    "rmsDb": -14.7,
    "lufs": -14.4,
    "asr": {
@@ -1667,7 +1652,7 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.883,
-   "peak": 0.859,
+   "peak": 0.866,
    "rmsDb": -14.5,
    "lufs": -14.4,
    "asr": {
@@ -1678,14 +1663,13 @@
    "expected": "One thousand.",
    "heard": "1000",
    "pass": true,
-   "how": "whisper",
+   "how": "parakeet",
    "duration": 0.933,
-   "peak": 0.87,
+   "peak": 0.884,
    "rmsDb": -15.3,
-   "lufs": -14.4,
+   "lufs": -14.5,
    "asr": {
-    "parakeet": "100.",
-    "whisper": "1000"
+    "parakeet": "1000"
    }
   },
   "h:caution": {
@@ -1694,9 +1678,9 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.652,
-   "peak": 0.922,
-   "rmsDb": -14.8,
-   "lufs": -14.3,
+   "peak": 0.898,
+   "rmsDb": -14.9,
+   "lufs": -14.5,
    "asr": {
     "parakeet": "Caution"
    }
@@ -1707,9 +1691,9 @@
    "pass": true,
    "how": "context:parakeet+whisper",
    "duration": 0.547,
-   "peak": 0.881,
-   "rmsDb": -16.1,
-   "lufs": -14.4,
+   "peak": 0.862,
+   "rmsDb": -16.2,
+   "lufs": -14.7,
    "asr": {
     "parakeet": "Bumpy.",
     "whisper": "Bumpy"
@@ -1737,9 +1721,9 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.603,
-   "peak": 0.867,
-   "rmsDb": -16.1,
-   "lufs": -14.6,
+   "peak": 0.868,
+   "rmsDb": -16.0,
+   "lufs": -14.5,
    "asr": {
     "parakeet": "Bumps."
    }
@@ -1750,25 +1734,25 @@
    "pass": true,
    "how": "whisper",
    "duration": 0.545,
-   "peak": 0.719,
+   "peak": 0.73,
    "rmsDb": -16.7,
    "lufs": -14.4,
    "asr": {
-    "parakeet": "Dippo",
+    "parakeet": "DiPo",
     "whisper": "dip"
    }
   },
   "h:rumble": {
    "expected": "Rumble strips.",
-   "heard": "Rumble strips.",
+   "heard": "Rumble strips",
    "pass": true,
    "how": "parakeet",
    "duration": 1.029,
-   "peak": 0.897,
+   "peak": 0.873,
    "rmsDb": -15.4,
    "lufs": -14.5,
    "asr": {
-    "parakeet": "Rumble strips."
+    "parakeet": "Rumble strips"
    }
   },
   "h:chicane": {
@@ -1777,7 +1761,7 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.695,
-   "peak": 0.832,
+   "peak": 0.857,
    "rmsDb": -15.3,
    "lufs": -14.4,
    "asr": {
@@ -1790,7 +1774,7 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.686,
-   "peak": 0.875,
+   "peak": 0.873,
    "rmsDb": -14.6,
    "lufs": -14.4,
    "asr": {
@@ -1803,8 +1787,8 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.956,
-   "peak": 0.86,
-   "rmsDb": -15.0,
+   "peak": 0.883,
+   "rmsDb": -14.9,
    "lufs": -14.4,
    "asr": {
     "parakeet": "Speed camera"
@@ -1816,9 +1800,9 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.63,
-   "peak": 0.867,
-   "rmsDb": -15.1,
-   "lufs": -14.4,
+   "peak": 0.847,
+   "rmsDb": -15.2,
+   "lufs": -14.5,
    "asr": {
     "parakeet": "Bridge"
    }
@@ -1829,9 +1813,9 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.602,
-   "peak": 0.855,
-   "rmsDb": -15.2,
-   "lufs": -14.5,
+   "peak": 0.888,
+   "rmsDb": -15.1,
+   "lufs": -14.4,
    "asr": {
     "parakeet": "Tunnel"
    }
@@ -1842,7 +1826,7 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.92,
-   "peak": 0.848,
+   "peak": 0.839,
    "rmsDb": -15.5,
    "lufs": -14.4,
    "asr": {
@@ -1851,15 +1835,15 @@
   },
   "h:grid": {
    "expected": "Cattle guard.",
-   "heard": "Cattle Guard",
+   "heard": "Cattle guard",
    "pass": true,
    "how": "parakeet",
    "duration": 0.834,
-   "peak": 0.862,
+   "peak": 0.872,
    "rmsDb": -14.7,
    "lufs": -14.4,
    "asr": {
-    "parakeet": "Cattle Guard"
+    "parakeet": "Cattle guard"
    }
   },
   "h:ford": {
@@ -1868,8 +1852,8 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.959,
-   "peak": 0.855,
-   "rmsDb": -15.4,
+   "peak": 0.872,
+   "rmsDb": -15.5,
    "lufs": -14.5,
    "asr": {
     "parakeet": "Water Crossing"
@@ -1877,15 +1861,15 @@
   },
   "h:gravel": {
    "expected": "Onto gravel.",
-   "heard": "Onto gravel.",
+   "heard": "onto gravel.",
    "pass": true,
    "how": "parakeet",
    "duration": 0.936,
-   "peak": 0.87,
-   "rmsDb": -14.8,
+   "peak": 0.853,
+   "rmsDb": -14.7,
    "lufs": -14.4,
    "asr": {
-    "parakeet": "Onto gravel."
+    "parakeet": "onto gravel."
    }
   },
   "h:dirt": {
@@ -1894,9 +1878,9 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.883,
-   "peak": 0.908,
-   "rmsDb": -15.1,
-   "lufs": -14.5,
+   "peak": 0.87,
+   "rmsDb": -15.0,
+   "lufs": -14.4,
    "asr": {
     "parakeet": "Onto dirt."
    }
@@ -1907,7 +1891,7 @@
    "pass": true,
    "how": "parakeet",
    "duration": 1.03,
-   "peak": 0.844,
+   "peak": 0.831,
    "rmsDb": -15.0,
    "lufs": -14.4,
    "asr": {
@@ -1916,15 +1900,15 @@
   },
   "h:cobbles": {
    "expected": "Onto cobbles.",
-   "heard": "on two cobbles.",
+   "heard": "On two cobbles.",
    "pass": true,
    "how": "parakeet",
    "duration": 1.054,
-   "peak": 0.866,
-   "rmsDb": -14.6,
-   "lufs": -14.5,
+   "peak": 0.861,
+   "rmsDb": -14.5,
+   "lufs": -14.4,
    "asr": {
-    "parakeet": "on two cobbles."
+    "parakeet": "On two cobbles."
    }
   },
   "h:rough": {
@@ -1933,11 +1917,336 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.907,
-   "peak": 0.906,
+   "peak": 0.87,
    "rmsDb": -15.6,
-   "lufs": -14.4,
+   "lufs": -14.5,
    "asr": {
     "parakeet": "Rough surface"
+   }
+  },
+  "h:pothole": {
+   "expected": "Potholes.",
+   "heard": "Potholes",
+   "pass": true,
+   "how": "parakeet",
+   "duration": 0.746,
+   "peak": 0.866,
+   "rmsDb": -14.6,
+   "lufs": -14.5,
+   "asr": {
+    "parakeet": "Potholes"
+   }
+  },
+  "h:animals": {
+   "expected": "Animal crossing.",
+   "heard": "Animal Crossing",
+   "pass": true,
+   "how": "parakeet",
+   "duration": 1.017,
+   "peak": 0.87,
+   "rmsDb": -15.2,
+   "lufs": -14.4,
+   "asr": {
+    "parakeet": "Animal Crossing"
+   }
+  },
+  "h:rocks": {
+   "expected": "Falling rocks.",
+   "heard": "Falling rocks.",
+   "pass": true,
+   "how": "parakeet",
+   "duration": 0.933,
+   "peak": 0.881,
+   "rmsDb": -15.1,
+   "lufs": -14.5,
+   "asr": {
+    "parakeet": "Falling rocks."
+   }
+  },
+  "h:slippery": {
+   "expected": "Slippery.",
+   "heard": "Slippery",
+   "pass": true,
+   "how": "parakeet",
+   "duration": 0.668,
+   "peak": 0.876,
+   "rmsDb": -15.0,
+   "lufs": -14.5,
+   "asr": {
+    "parakeet": "Slippery"
+   }
+  },
+  "h:redlight": {
+   "expected": "Red light camera.",
+   "heard": "Red light camera.",
+   "pass": true,
+   "how": "parakeet",
+   "duration": 1.037,
+   "peak": 0.87,
+   "rmsDb": -14.8,
+   "lufs": -14.5,
+   "asr": {
+    "parakeet": "Red light camera."
+   }
+  },
+  "h:roadwork": {
+   "expected": "Road works.",
+   "heard": "Road Works",
+   "pass": true,
+   "how": "parakeet",
+   "duration": 0.836,
+   "peak": 0.863,
+   "rmsDb": -14.7,
+   "lufs": -14.4,
+   "asr": {
+    "parakeet": "Road Works"
+   }
+  },
+  "h:closed": {
+   "expected": "Road closed ahead.",
+   "heard": "Road closed ahead.",
+   "pass": true,
+   "how": "parakeet",
+   "duration": 1.171,
+   "peak": 0.845,
+   "rmsDb": -14.9,
+   "lufs": -14.5,
+   "asr": {
+    "parakeet": "Road closed ahead."
+   }
+  },
+  "v:20": {
+   "expected": "At twenty.",
+   "heard": "At 20",
+   "pass": true,
+   "how": "parakeet",
+   "duration": 0.801,
+   "peak": 0.855,
+   "rmsDb": -15.1,
+   "lufs": -14.5,
+   "asr": {
+    "parakeet": "At 20"
+   }
+  },
+  "v:25": {
+   "expected": "At twenty five.",
+   "heard": "At 25.",
+   "pass": true,
+   "how": "parakeet",
+   "duration": 0.963,
+   "peak": 0.924,
+   "rmsDb": -15.1,
+   "lufs": -14.4,
+   "asr": {
+    "parakeet": "At 25."
+   }
+  },
+  "v:30": {
+   "expected": "At thirty.",
+   "heard": "At thirty.",
+   "pass": true,
+   "how": "parakeet",
+   "duration": 0.755,
+   "peak": 0.848,
+   "rmsDb": -15.4,
+   "lufs": -14.5,
+   "asr": {
+    "parakeet": "At thirty."
+   }
+  },
+  "v:35": {
+   "expected": "At thirty five.",
+   "heard": "At thirty-five.",
+   "pass": true,
+   "how": "parakeet",
+   "duration": 0.94,
+   "peak": 0.872,
+   "rmsDb": -15.2,
+   "lufs": -14.5,
+   "asr": {
+    "parakeet": "At thirty-five."
+   }
+  },
+  "v:40": {
+   "expected": "At forty.",
+   "heard": "At forty.",
+   "pass": true,
+   "how": "parakeet",
+   "duration": 0.792,
+   "peak": 0.873,
+   "rmsDb": -14.8,
+   "lufs": -14.5,
+   "asr": {
+    "parakeet": "At forty."
+   }
+  },
+  "v:45": {
+   "expected": "At forty five.",
+   "heard": "At 45.",
+   "pass": true,
+   "how": "parakeet",
+   "duration": 0.99,
+   "peak": 0.87,
+   "rmsDb": -15.0,
+   "lufs": -14.5,
+   "asr": {
+    "parakeet": "At 45."
+   }
+  },
+  "v:50": {
+   "expected": "At fifty.",
+   "heard": "At fifty.",
+   "pass": true,
+   "how": "parakeet",
+   "duration": 0.793,
+   "peak": 0.882,
+   "rmsDb": -15.8,
+   "lufs": -14.5,
+   "asr": {
+    "parakeet": "At fifty."
+   }
+  },
+  "v:55": {
+   "expected": "At fifty five.",
+   "heard": "At 55.",
+   "pass": true,
+   "how": "parakeet",
+   "duration": 0.974,
+   "peak": 0.901,
+   "rmsDb": -15.1,
+   "lufs": -14.5,
+   "asr": {
+    "parakeet": "At 55."
+   }
+  },
+  "v:60": {
+   "expected": "At sixty.",
+   "heard": "At sixty.",
+   "pass": true,
+   "how": "parakeet",
+   "duration": 0.793,
+   "peak": 0.89,
+   "rmsDb": -15.1,
+   "lufs": -14.5,
+   "asr": {
+    "parakeet": "At sixty."
+   }
+  },
+  "v:65": {
+   "expected": "At sixty five.",
+   "heard": "At sixty-five.",
+   "pass": true,
+   "how": "parakeet",
+   "duration": 1.026,
+   "peak": 0.864,
+   "rmsDb": -15.1,
+   "lufs": -14.5,
+   "asr": {
+    "parakeet": "At sixty-five."
+   }
+  },
+  "v:70": {
+   "expected": "At seventy.",
+   "heard": "At seventy",
+   "pass": true,
+   "how": "parakeet",
+   "duration": 0.851,
+   "peak": 0.861,
+   "rmsDb": -15.0,
+   "lufs": -14.5,
+   "asr": {
+    "parakeet": "At seventy"
+   }
+  },
+  "v:75": {
+   "expected": "At seventy five.",
+   "heard": "At seventy five.",
+   "pass": true,
+   "how": "parakeet",
+   "duration": 1.045,
+   "peak": 0.882,
+   "rmsDb": -15.2,
+   "lufs": -14.5,
+   "asr": {
+    "parakeet": "At seventy five."
+   }
+  },
+  "v:80": {
+   "expected": "At eighty.",
+   "heard": "At eighty.",
+   "pass": true,
+   "how": "parakeet",
+   "duration": 0.717,
+   "peak": 0.853,
+   "rmsDb": -15.2,
+   "lufs": -14.4,
+   "asr": {
+    "parakeet": "At eighty."
+   }
+  },
+  "v:90": {
+   "expected": "At ninety.",
+   "heard": "at ninety.",
+   "pass": true,
+   "how": "parakeet",
+   "duration": 0.819,
+   "peak": 0.834,
+   "rmsDb": -15.1,
+   "lufs": -14.5,
+   "asr": {
+    "parakeet": "at ninety."
+   }
+  },
+  "v:100": {
+   "expected": "At one hundred.",
+   "heard": "at one hundred.",
+   "pass": true,
+   "how": "parakeet",
+   "duration": 0.982,
+   "peak": 0.88,
+   "rmsDb": -14.4,
+   "lufs": -14.4,
+   "asr": {
+    "parakeet": "at one hundred."
+   }
+  },
+  "v:110": {
+   "expected": "At one ten.",
+   "heard": "At 110.",
+   "pass": true,
+   "how": "parakeet",
+   "duration": 0.882,
+   "peak": 0.867,
+   "rmsDb": -14.9,
+   "lufs": -14.5,
+   "asr": {
+    "parakeet": "At 110."
+   }
+  },
+  "v:120": {
+   "expected": "At one twenty.",
+   "heard": "At 120.",
+   "pass": true,
+   "how": "parakeet",
+   "duration": 0.944,
+   "peak": 0.856,
+   "rmsDb": -14.8,
+   "lufs": -14.4,
+   "asr": {
+    "parakeet": "At 120."
+   }
+  },
+  "v:130": {
+   "expected": "At one thirty.",
+   "heard": "at one thirty.",
+   "pass": true,
+   "how": "parakeet",
+   "duration": 0.977,
+   "peak": 0.843,
+   "rmsDb": -14.7,
+   "lufs": -14.5,
+   "asr": {
+    "parakeet": "at one thirty."
    }
   },
   "l:20": {
@@ -1946,9 +2255,9 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.923,
-   "peak": 0.841,
+   "peak": 0.866,
    "rmsDb": -15.1,
-   "lufs": -14.5,
+   "lufs": -14.4,
    "asr": {
     "parakeet": "Limit 20."
    }
@@ -1959,7 +2268,7 @@
    "pass": true,
    "how": "parakeet",
    "duration": 1.142,
-   "peak": 0.848,
+   "peak": 0.871,
    "rmsDb": -15.2,
    "lufs": -14.5,
    "asr": {
@@ -1972,9 +2281,9 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.871,
-   "peak": 0.851,
-   "rmsDb": -15.0,
-   "lufs": -14.3,
+   "peak": 0.847,
+   "rmsDb": -15.1,
+   "lufs": -14.5,
    "asr": {
     "parakeet": "Limit 30."
    }
@@ -1985,9 +2294,9 @@
    "pass": true,
    "how": "parakeet",
    "duration": 1.131,
-   "peak": 0.85,
+   "peak": 0.866,
    "rmsDb": -15.2,
-   "lufs": -14.5,
+   "lufs": -14.4,
    "asr": {
     "parakeet": "Limit 35."
    }
@@ -1998,9 +2307,9 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.903,
-   "peak": 0.86,
+   "peak": 0.889,
    "rmsDb": -14.9,
-   "lufs": -14.5,
+   "lufs": -14.4,
    "asr": {
     "parakeet": "Limit 40."
    }
@@ -2011,8 +2320,8 @@
    "pass": true,
    "how": "parakeet",
    "duration": 1.121,
-   "peak": 0.87,
-   "rmsDb": -15.0,
+   "peak": 0.885,
+   "rmsDb": -15.1,
    "lufs": -14.4,
    "asr": {
     "parakeet": "Limit 45."
@@ -2024,9 +2333,9 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.926,
-   "peak": 0.877,
+   "peak": 0.865,
    "rmsDb": -15.7,
-   "lufs": -14.4,
+   "lufs": -14.5,
    "asr": {
     "parakeet": "Limit 50."
    }
@@ -2037,8 +2346,8 @@
    "pass": true,
    "how": "parakeet",
    "duration": 1.141,
-   "peak": 0.895,
-   "rmsDb": -15.4,
+   "peak": 0.904,
+   "rmsDb": -15.3,
    "lufs": -14.5,
    "asr": {
     "parakeet": "Limit 55."
@@ -2050,9 +2359,9 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.964,
-   "peak": 0.884,
+   "peak": 0.874,
    "rmsDb": -15.2,
-   "lufs": -14.4,
+   "lufs": -14.5,
    "asr": {
     "parakeet": "Limit 60."
    }
@@ -2063,24 +2372,24 @@
    "pass": true,
    "how": "parakeet",
    "duration": 1.181,
-   "peak": 0.868,
-   "rmsDb": -15.3,
-   "lufs": -14.5,
+   "peak": 0.887,
+   "rmsDb": -15.2,
+   "lufs": -14.4,
    "asr": {
     "parakeet": "Limit 65."
    }
   },
   "l:70": {
    "expected": "Limit seventy.",
-   "heard": "Limit 70.",
+   "heard": "Limit seventy.",
    "pass": true,
    "how": "parakeet",
    "duration": 0.957,
-   "peak": 0.855,
+   "peak": 0.891,
    "rmsDb": -15.0,
-   "lufs": -14.5,
+   "lufs": -14.6,
    "asr": {
-    "parakeet": "Limit 70."
+    "parakeet": "Limit seventy."
    }
   },
   "l:75": {
@@ -2089,24 +2398,24 @@
    "pass": true,
    "how": "parakeet",
    "duration": 1.167,
-   "peak": 0.849,
+   "peak": 0.915,
    "rmsDb": -15.2,
-   "lufs": -14.4,
+   "lufs": -14.5,
    "asr": {
     "parakeet": "Limit 75."
    }
   },
   "l:80": {
    "expected": "Limit eighty.",
-   "heard": "Limit eighty.",
+   "heard": "Limit 80.",
    "pass": true,
    "how": "parakeet",
    "duration": 0.805,
-   "peak": 0.878,
+   "peak": 0.861,
    "rmsDb": -14.8,
    "lufs": -14.4,
    "asr": {
-    "parakeet": "Limit eighty."
+    "parakeet": "Limit 80."
    }
   },
   "l:90": {
@@ -2115,9 +2424,9 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.882,
-   "peak": 0.864,
-   "rmsDb": -14.9,
-   "lufs": -14.5,
+   "peak": 0.875,
+   "rmsDb": -14.8,
+   "lufs": -14.4,
    "asr": {
     "parakeet": "Limit 90."
    }
@@ -2128,8 +2437,8 @@
    "pass": true,
    "how": "parakeet",
    "duration": 1.174,
-   "peak": 0.864,
-   "rmsDb": -14.8,
+   "peak": 0.897,
+   "rmsDb": -14.9,
    "lufs": -14.5,
    "asr": {
     "parakeet": "Limit 100."
@@ -2141,8 +2450,8 @@
    "pass": true,
    "how": "parakeet",
    "duration": 1.052,
-   "peak": 0.873,
-   "rmsDb": -14.9,
+   "peak": 0.863,
+   "rmsDb": -15.0,
    "lufs": -14.4,
    "asr": {
     "parakeet": "Limit 110."
@@ -2154,7 +2463,7 @@
    "pass": true,
    "how": "parakeet",
    "duration": 1.13,
-   "peak": 0.853,
+   "peak": 0.845,
    "rmsDb": -14.9,
    "lufs": -14.5,
    "asr": {
@@ -2167,9 +2476,9 @@
    "pass": true,
    "how": "parakeet",
    "duration": 1.122,
-   "peak": 0.839,
-   "rmsDb": -14.9,
-   "lufs": -14.5,
+   "peak": 0.853,
+   "rmsDb": -14.8,
+   "lufs": -14.4,
    "asr": {
     "parakeet": "Limit 130."
    }
@@ -2180,7 +2489,7 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.662,
-   "peak": 0.872,
+   "peak": 0.865,
    "rmsDb": -15.2,
    "lufs": -14.5,
    "asr": {
@@ -2193,9 +2502,9 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.79,
-   "peak": 0.891,
-   "rmsDb": -15.5,
-   "lufs": -14.5,
+   "peak": 0.867,
+   "rmsDb": -15.4,
+   "lufs": -14.4,
    "asr": {
     "parakeet": "Turn left."
    }
@@ -2206,7 +2515,7 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.765,
-   "peak": 0.865,
+   "peak": 0.869,
    "rmsDb": -15.3,
    "lufs": -14.5,
    "asr": {
@@ -2219,9 +2528,9 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.762,
-   "peak": 0.841,
+   "peak": 0.835,
    "rmsDb": -15.6,
-   "lufs": -14.5,
+   "lufs": -14.4,
    "asr": {
     "parakeet": "Bare left."
    }
@@ -2232,7 +2541,7 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.743,
-   "peak": 0.875,
+   "peak": 0.893,
    "rmsDb": -15.2,
    "lufs": -14.5,
    "asr": {
@@ -2245,9 +2554,9 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.777,
-   "peak": 0.87,
+   "peak": 0.829,
    "rmsDb": -16.4,
-   "lufs": -14.5,
+   "lufs": -14.4,
    "asr": {
     "parakeet": "Keep left."
    }
@@ -2258,9 +2567,9 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.717,
-   "peak": 0.914,
+   "peak": 0.884,
    "rmsDb": -15.7,
-   "lufs": -14.4,
+   "lufs": -14.5,
    "asr": {
     "parakeet": "Keep right."
    }
@@ -2271,9 +2580,9 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.879,
-   "peak": 0.878,
+   "peak": 0.865,
    "rmsDb": -15.4,
-   "lufs": -14.5,
+   "lufs": -14.6,
    "asr": {
     "parakeet": "Exit left."
    }
@@ -2284,7 +2593,7 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.854,
-   "peak": 0.895,
+   "peak": 0.858,
    "rmsDb": -15.3,
    "lufs": -14.5,
    "asr": {
@@ -2297,8 +2606,8 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.756,
-   "peak": 0.854,
-   "rmsDb": -15.2,
+   "peak": 0.879,
+   "rmsDb": -15.1,
    "lufs": -14.4,
    "asr": {
     "parakeet": "Straight on."
@@ -2310,7 +2619,7 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.698,
-   "peak": 0.862,
+   "peak": 0.865,
    "rmsDb": -15.4,
    "lufs": -14.5,
    "asr": {
@@ -2323,9 +2632,9 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.601,
-   "peak": 0.876,
-   "rmsDb": -14.9,
-   "lufs": -14.4,
+   "peak": 0.88,
+   "rmsDb": -15.0,
+   "lufs": -14.5,
    "asr": {
     "parakeet": "Merge"
    }
@@ -2336,9 +2645,9 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.775,
-   "peak": 0.87,
+   "peak": 0.828,
    "rmsDb": -15.0,
-   "lufs": -14.4,
+   "lufs": -14.5,
    "asr": {
     "parakeet": "Roundabout."
    }
@@ -2349,42 +2658,26 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.742,
-   "peak": 0.865,
-   "rmsDb": -16.1,
-   "lufs": -14.4,
+   "peak": 0.854,
+   "rmsDb": -16.2,
+   "lufs": -14.5,
    "asr": {
     "parakeet": "Checkpoint"
    }
   },
   "n:finish": {
    "expected": "Finish.",
-   "heard": "Finishing.",
+   "heard": "Finish",
    "pass": true,
-   "how": "context:parakeet+whisper",
+   "how": "whisper",
    "duration": 0.637,
-   "peak": 0.839,
-   "rmsDb": -15.7,
-   "lufs": -14.5,
+   "peak": 0.848,
+   "rmsDb": -15.6,
+   "lufs": -14.4,
    "asr": {
-    "parakeet": "Finishing.",
-    "whisper": "Vineshu"
-   },
-   "context": [
-    {
-     "carriers": [
-      "c:L4",
-      "c:R5"
-     ],
-     "heard": {
-      "parakeet": "Left four, finish, right five.",
-      "whisper": "Left 4, finish, right 5."
-     },
-     "ok": [
-      "parakeet",
-      "whisper"
-     ]
-    }
-   ]
+    "parakeet": "Finish you.",
+    "whisper": "Finish"
+   }
   },
   "n:exit1": {
    "expected": "First exit.",
@@ -2392,9 +2685,9 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.943,
-   "peak": 0.855,
+   "peak": 0.847,
    "rmsDb": -15.4,
-   "lufs": -14.4,
+   "lufs": -14.5,
    "asr": {
     "parakeet": "First exit."
    }
@@ -2405,9 +2698,9 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.921,
-   "peak": 0.898,
+   "peak": 0.874,
    "rmsDb": -14.9,
-   "lufs": -14.4,
+   "lufs": -14.5,
    "asr": {
     "parakeet": "Second exit."
    }
@@ -2418,9 +2711,9 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.878,
-   "peak": 0.878,
-   "rmsDb": -15.3,
-   "lufs": -14.5,
+   "peak": 0.841,
+   "rmsDb": -15.2,
+   "lufs": -14.4,
    "asr": {
     "parakeet": "Third exit."
    }
@@ -2431,7 +2724,7 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.887,
-   "peak": 0.868,
+   "peak": 0.857,
    "rmsDb": -15.4,
    "lufs": -14.4,
    "asr": {
@@ -2444,9 +2737,9 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.88,
-   "peak": 0.859,
+   "peak": 0.86,
    "rmsDb": -15.6,
-   "lufs": -14.5,
+   "lufs": -14.4,
    "asr": {
     "parakeet": "Fifth exit."
    }
@@ -2457,9 +2750,9 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.915,
-   "peak": 0.855,
+   "peak": 0.885,
    "rmsDb": -15.3,
-   "lufs": -14.4,
+   "lufs": -14.5,
    "asr": {
     "parakeet": "Sixth exit."
    }
@@ -2470,9 +2763,9 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.808,
-   "peak": 0.878,
+   "peak": 0.865,
    "rmsDb": -15.2,
-   "lufs": -14.4,
+   "lufs": -14.5,
    "asr": {
     "parakeet": "Notes ready."
    }
@@ -2483,9 +2776,9 @@
    "pass": true,
    "how": "parakeet",
    "duration": 1.49,
-   "peak": 0.875,
-   "rmsDb": -14.6,
-   "lufs": -14.4,
+   "peak": 0.921,
+   "rmsDb": -14.7,
+   "lufs": -14.5,
    "asr": {
     "parakeet": "GPS signal lost."
    }
@@ -2496,8 +2789,8 @@
    "pass": true,
    "how": "parakeet",
    "duration": 1.452,
-   "peak": 0.923,
-   "rmsDb": -14.8,
+   "peak": 0.903,
+   "rmsDb": -14.7,
    "lufs": -14.4,
    "asr": {
     "parakeet": "GPS signal weak."
@@ -2509,7 +2802,7 @@
    "pass": true,
    "how": "parakeet",
    "duration": 1.165,
-   "peak": 0.871,
+   "peak": 0.877,
    "rmsDb": -15.0,
    "lufs": -14.5,
    "asr": {
@@ -2522,7 +2815,7 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.764,
-   "peak": 0.882,
+   "peak": 0.919,
    "rmsDb": -15.3,
    "lufs": -14.5,
    "asr": {
@@ -2535,7 +2828,7 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.878,
-   "peak": 0.842,
+   "peak": 0.881,
    "rmsDb": -15.1,
    "lufs": -14.5,
    "asr": {
@@ -2548,8 +2841,8 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.965,
-   "peak": 0.855,
-   "rmsDb": -14.9,
+   "peak": 0.882,
+   "rmsDb": -14.8,
    "lufs": -14.4,
    "asr": {
     "parakeet": "New notes ready."
@@ -2561,7 +2854,7 @@
    "pass": true,
    "how": "parakeet",
    "duration": 0.752,
-   "peak": 0.857,
+   "peak": 0.849,
    "rmsDb": -15.0,
    "lufs": -14.4,
    "asr": {
@@ -2570,15 +2863,15 @@
   },
   "y:test": {
    "expected": "Left four, tightens. Into. Right five. One hundred.",
-   "heard": "left four Titans into right five one hundred.",
+   "heard": "Left four Titans into right five one hundred.",
    "pass": true,
    "how": "parakeet",
    "duration": 2.941,
-   "peak": 0.876,
-   "rmsDb": -15.2,
+   "peak": 0.886,
+   "rmsDb": -15.1,
    "lufs": -14.5,
    "asr": {
-    "parakeet": "left four Titans into right five one hundred."
+    "parakeet": "Left four Titans into right five one hundred."
    }
   }
  }

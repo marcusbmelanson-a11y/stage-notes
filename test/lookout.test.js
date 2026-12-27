@@ -76,7 +76,12 @@ ok(list.size > 1400, 'aircraft list loaded: ' + list.size);
 const feed = { ac: [{ hex: 'c050d1', lat: 53.60, lon: -113.50, alt_baro: 3200, gs: 80 }, { hex: 'abcdef', lat: 53.5, lon: -113.5 }] };
 const pa = L.policeAircraft(feed, list, 53.5461, -113.4938);
 ok(pa.length === 1 && Math.abs(pa[0].dist - 6010) < 150 && L.compass(pa[0].bearing) === 'north', 'police aircraft picked out and measured: ' + JSON.stringify(pa.map((p) => [p.reg, Math.round(p.dist), Math.round(p.bearing)])));
-ok(L.feedUrls(53.54612, -113.49381, 10)[0] === 'https://api.adsb.lol/v2/point/53.55/-113.49/7', 'feed address rounds the position and covers the whole range');
+const urls = L.feedUrls(53.54612, -113.49381, 10);
+ok(urls.length === 3 && urls[0] === 'https://opensky-network.org/api/states/all?lamin=53.44&lomin=-113.67&lamax=53.65&lomax=-113.32' && urls[1] === 'https://api.adsb.lol/v2/point/53.55/-113.49/7', 'feed addresses round the position and cover the whole range: ' + urls[0]);
+const sky = { time: 1, states: [['c050d1', 'CGEPS   ', 'Canada', 1, 1, -113.50, 53.60, 975.36, false, 41.2, 90, 0, null, 990.6, '1200', false, 0], ['c00c2b', 'CFEPU', 'Canada', 1, 1, -113.5, 53.55, null, true, 0, 0, 0, null, null, null, false, 0], null] };
+const ps = L.policeAircraft(sky, list, 53.5461, -113.4938);
+ok(ps.length === 2 && ps.find((x) => x.reg === 'C-GEPS').altFt > 3190 && ps.find((x) => x.reg === 'C-GEPS').altFt < 3210 && Math.round(ps.find((x) => x.reg === 'C-GEPS').speedKt) === 80 && ps.find((x) => x.reg === 'C-FEPU').ground, 'OpenSky rows read in feet and knots, one on the ground: ' + JSON.stringify(ps.map((x) => [x.reg, Math.round(x.altFt || 0), x.ground])));
+ok(L.policeAircraft({ aircraft: feed.ac }, list, 53.5461, -113.4938).length === 1, 'the other feed format is read too');
 const mr = L.metresRange(-80, null);
 ok(mr[0] === 5 && mr[1] === 10 && L.metresRange(-55, null)[1] === 1 && L.metresRange(-120, null)[1] === 300 && L.metresRange(null) === null, 'distance is a span, not a point: ' + JSON.stringify(mr));
 
