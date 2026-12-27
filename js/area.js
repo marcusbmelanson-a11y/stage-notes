@@ -41,13 +41,23 @@
   }
   /** Where photo radar vans worked, with the hours they spent and the tickets they issued. */
   function parseHistory(rows) {
-    const out = [];
+    // The publisher lists a site once for every limit and position it was recorded with: they are one place.
+    const sites = new Map();
     for (const r of rows || []) {
       const lat = num(r.latitude), lon = num(r.longitude), hours = num(r.hours);
       if (lat == null || lon == null || !(hours > 0)) continue;
-      out.push({ id: clean(r.site_id, 20), lat, lon, limit: num(r.enforced_speed_limit), hours: Math.round(hours), tickets: Math.round(num(r.tickets) || 0), first: ym(r.first), last: ym(r.last), road: clean(r.road_name, 60) });
+      const id = clean(r.site_id, 20), first = ym(r.first), last = ym(r.last), tickets = num(r.tickets) || 0;
+      const z = sites.get(id);
+      if (!z) sites.set(id, { id, lat, lon, limit: num(r.enforced_speed_limit), hours, tickets, first, last, road: clean(r.road_name, 60), top: hours });
+      else {
+        if (hours > z.top) { z.top = hours; z.lat = lat; z.lon = lon; z.limit = num(r.enforced_speed_limit); z.road = clean(r.road_name, 60) || z.road; }
+        z.hours += hours; z.tickets += tickets;
+        if (first && (!z.first || first < z.first)) z.first = first;
+        if (last > z.last) z.last = last;
+      }
     }
-    return out;
+    return Array.from(sites.values()).map((z) => ({ id: z.id, lat: z.lat, lon: z.lon, limit: z.limit, hours: Math.round(z.hours), tickets: Math.round(z.tickets), first: z.first, last: z.last, road: z.road }))
+      .filter((z) => z.hours > 0).sort((a, b) => b.hours - a.hours);
   }
   /** Road reports. Points come as {x, y}, lines as paths of [lon, lat]. */
   function parseEvents(json) {
@@ -74,7 +84,7 @@
       isd: q('7fnd-72gr', '$select=site_id,approach,cross_street,travel_direction,posted_speed,latitude,longitude&$limit=1000'),
       tickets: q('qytp-zt97', "$select=site_id,sum(total_red_light_tickets) as red&$where=month_end_date>'" + sinceIso + "'&$group=site_id&$limit=1000"),
       history: q('r53s-3xgt', '$select=site_id,road_name,enforced_speed_limit,latitude,longitude,sum(deployment_hours) as hours,sum(total_speeding_tickets) as tickets,min(month_end_date) as first,max(month_end_date) as last' +
-        '&$group=site_id,road_name,enforced_speed_limit,latitude,longitude&$order=hours DESC&$limit=2000'),
+        '&$group=site_id,road_name,enforced_speed_limit,latitude,longitude&$order=hours DESC&$limit=6000'),
       eventPoints: ev(1), eventLines: ev(2)
     };
   }

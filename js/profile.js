@@ -77,9 +77,13 @@
    * The road surface today, from the weather. w: { tempC, wet, code, snowDepthCm, snow12Cm, rain12Mm } (any may be
    * missing). pick: 'auto' or a state chosen by hand. Returns { state, why }.
    */
-  function surfaceState(w, pick) {
+  function surfaceState(w, pick, at) {
     if (pick && pick !== 'auto' && STATES[pick]) return { state: pick, why: 'set by hand' };
-    if (!w || w.tempC == null) return { state: 'dry', why: 'no weather report, taken as dry' };
+    if (!w || w.tempC == null) {
+      // No report: plan for the worse case the season allows, and say so. at: { lat, month (0 to 11) }
+      const winter = at && at.lat != null && at.month != null && ((at.lat >= 43 && (at.month >= 10 || at.month <= 2)) || (at.lat <= -43 && at.month >= 4 && at.month <= 8));
+      return winter ? { state: 'snow', why: 'no weather report: planned as packed snow, as the season allows. Set it by hand if the road is clear' } : { state: 'wet', why: 'no weather report: planned as wet to be safe. Set it by hand if the road is dry' };
+    }
     const t = w.tempC, code = w.code, depth = w.snowDepthCm || 0, snow12 = w.snow12Cm || 0, rain12 = w.rain12Mm || 0;
     if (code === 56 || code === 57 || code === 66 || code === 67) return { state: 'ice', why: 'freezing rain' };
     if (t <= 0.5 && rain12 > 0.3 && snow12 < 0.3) return { state: 'ice', why: 'rain in the last hours, now at or below freezing' };
@@ -148,9 +152,9 @@
    * Everything the planner needs. p: profile, w: weather. Returns
    * { state, why, mu, f, share, aLat, aLoose, brake, g (aLat in g), parts: [reasons] }
    */
-  function numbers(profile, w) {
+  function numbers(profile, w, at) {
     const p = fill(profile);
-    const st = surfaceState(w, p.road), f = vehicleFactor(p.car);
+    const st = surfaceState(w, p.road, at), f = vehicleFactor(p.car);
     const mu = grip(p.tyres, st.state, w && w.tempC);
     const sh = share(p, st.state, f);
     const aLat = Math.max(0.25, sh.share * mu * G * f);
