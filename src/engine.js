@@ -589,6 +589,10 @@
         }
       }
       route.hazards.sort((a, b) => a.s - b.s);
+      // a camera on the map at a place the road authority lists as a red light camera is the same device: its own
+      // record is the newer one
+      const official = route.hazards.filter(h => h.type === 'redlight');
+      if (official.length) route.hazards = route.hazards.filter(h => h.type !== 'camera' || !official.some(o => Math.abs(o.s - h.s) < 80));
       // the same thing mapped twice, or two cameras for the two directions
       route.hazards = route.hazards.filter((h, i, arr) => !arr.slice(Math.max(0, i - 4), i).some(p => p.type === h.type && h.s - p.s < (h.type === 'camera' || h.type === 'redlight' ? 60 : h.type === 'roadwork' || h.type === 'closed' || h.type === 'incident' ? 400 : 8)));
     }

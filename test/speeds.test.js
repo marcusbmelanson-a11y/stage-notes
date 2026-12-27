@@ -26,7 +26,8 @@ ok(n.brake <= 0.45 * n.mu * 9.81 && near(P.numbers({ road: 'ice' }, cold).brake,
 // --- road state from the weather
 const st = (w, pick) => P.surfaceState(w, pick).state;
 ok(st({ tempC: -1, code: 66 }) === 'ice' && st({ tempC: -3, code: 3, rain12Mm: 2 }) === 'ice' && st({ tempC: -6, code: 3, snowDepthCm: 8 }) === 'snow' && st({ tempC: -2, code: 73 }) === 'snow' &&
-  st({ tempC: 9, wet: true, code: 61 }) === 'wet' && st({ tempC: 9, code: 2, rain12Mm: 3 }) === 'wet' && st({ tempC: 18, code: 0 }) === 'dry' && st(null) === 'dry' && st({ tempC: 18, code: 0 }, 'snow') === 'snow', 'road state rules');
+  st({ tempC: 9, wet: true, code: 61 }) === 'wet' && st({ tempC: 9, code: 2, rain12Mm: 3 }) === 'wet' && st({ tempC: 18, code: 0 }) === 'dry' && st({ tempC: 18, code: 0 }, 'snow') === 'snow', 'road state rules');
+ok(st(null) === 'wet' && P.surfaceState(null, 'auto', { lat: 53.5, month: 11 }).state === 'snow' && P.surfaceState(null, 'auto', { lat: 53.5, month: 6 }).state === 'wet' && P.surfaceState(null, 'auto', { lat: -45, month: 6 }).state === 'snow' && P.surfaceState(null, 'dry', { lat: 53.5, month: 0 }).state === 'dry' && /Set it by hand/.test(P.surfaceState(null).why), 'with no weather report the plan is for the worse case of the season, never for a dry road');
 ok(/ice patches/.test(P.surfaceState({ tempC: -4, code: 0 }).why), 'a dry freezing day still warns of ice patches');
 
 // --- vehicle
@@ -91,6 +92,8 @@ const hz = E.analyzeRoute({ coords, hazards: [{ type: 'redlight', lat: a.lat, lo
 ok(hz.hazards.filter((h) => h.type === 'redlight').length === 1 && hz.hazards.find((h) => h.type === 'redlight').label === 'With the road' && hz.summary.redlights === 1 && hz.summary.rough === 1, 'a camera that watches the other direction is left out');
 ok(hz.notes.some((x) => x.hz === 'redlight' && x.label === 'With the road') && hz.notes.some((x) => x.hz === 'pothole'), 'new hazards become notes');
 ok(E.analyzeRoute({ coords, hazards: [Object.assign({ type: 'pothole' }, at(420, 0))] }, { notes: { misc: false } }).notes.every((x) => x.hz !== 'pothole'), 'and can be switched off');
+const sameSpot = E.analyzeRoute({ coords, hazards: [{ type: 'redlight', lat: a.lat, lon: a.lon, dir: a.bearing, label: 'Official' }, Object.assign({ type: 'camera' }, at(310, 6)), Object.assign({ type: 'camera' }, at(900, 6))] });
+ok(sameSpot.hazards.map((h) => h.type).join() === 'redlight,camera' && sameSpot.summary.cameras === 1 && sameSpot.summary.redlights === 1, 'a mapped camera at an official red light camera is not called twice: ' + sameSpot.hazards.map((h) => h.type + '@' + Math.round(h.s)).join());
 const ov = E.hazardsFromOverpass({ elements: [{ type: 'node', id: 1, lat: 1, lon: 1, tags: { hazard: 'pothole' } }, { type: 'node', id: 2, lat: 1, lon: 1, tags: { hazard: 'animal_crossing' } }, { type: 'node', id: 3, lat: 1, lon: 1, tags: { hazard: 'frost_heave' } }, { type: 'node', id: 4, lat: 1, lon: 1, tags: { hazard: 'curve' } }] });
 ok(ov.map((h) => h.type).join() === 'pothole,animals,pothole', 'hazards from the map: ' + ov.map((h) => h.type).join());
 const said = E.render([{ t: 'c', dir: 'L', g: 3, mods: [] }, { t: 'v', v: 42 }, { t: 'h', k: 'redlight' }], {});

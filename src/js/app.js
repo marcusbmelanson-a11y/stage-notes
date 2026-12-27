@@ -29,7 +29,9 @@
   const P = self.SNProfile;
   const profile = P.fill(store.get('sn.profile', null));
   const saveProfile = () => store.set('sn.profile', profile);
-  const speedNumbers = () => P.numbers(profile, S.weather);
+  /** Where and when the plan is for: the season decides what to assume when no weather report can be had. */
+  const planAt = () => { const c = S.input && S.input.coords && S.input.coords.length ? S.input.coords[Math.floor(S.input.coords.length / 2)] : null, f = !c && (D.fix || S.myLoc); return { lat: c ? c[0] : f ? f.lat : null, month: new Date().getMonth() }; };
+  const speedNumbers = () => P.numbers(profile, S.weather, planAt());
   const speedOpts = () => { const n = speedNumbers(); return { aLat: n.aLat, aLoose: n.aLoose, capKph: 80 }; };
   const analysisOpts = () => ({ notes: noteOptions(), speeds: speedOpts() });
   /** A speed as the screen and the voice give it: rounded down, in the driver's unit. */
@@ -395,17 +397,35 @@
   function refreshWeather(force) {
     if (!S.input || (!force && S.weather && Date.now() - S.weatherAt < 1200000)) return;
     const mid = S.input.coords[Math.floor(S.input.coords.length / 2)], gen = S.gen;
-    Api.weather(mid[0], mid[1]).then((w) => { if (gen !== S.gen) return; S.weather = w; S.weatherAt = Date.now(); refreshSpeeds(); refreshBrief(); }).catch(() => {});
+    Api.weather(mid[0], mid[1]).then((w) => { if (gen !== S.gen) return; gotWeather(w, mid); refreshBrief(); }).catch(() => { if (gen === S.gen && lastWeather(mid)) refreshBrief(); });
+  }
+  function gotWeather(w, mid) {
+    S.weather = w; S.weatherAt = Date.now();
+    store.set('sn.weather', { w, t: S.weatherAt, lat: mid[0], lon: mid[1] });
+    refreshSpeeds();
+  }
+  /** No report could be had: the last one is still good for three hours, within about 60 km. */
+  function lastWeather(mid) {
+    const k = store.get('sn.weather', null);
+    if (S.weather || !k || !k.w || Date.now() - k.t > 3 * 3600000 || Math.abs(k.lat - mid[0]) > 0.55 || Math.abs(k.lon - mid[1]) > 0.9) return false;
+    S.weather = k.w; S.weatherAt = k.t; refreshSpeeds();
+    return true;
   }
 
   function enrich(input, signal, live) {
     loadArea(Area.boxOf(input.coords));
     Api.attributes(input.coords, signal, input.legEnds).then((r) => { if (!live()) return; input.edges = r.edges; S.enrich.attrs = 'ok'; analyze(); driveRefresh(); refreshStatus(); renderSheet(); saveSession(); })
       .catch((err) => { if (!live() || err.name === 'AbortError') return; S.enrich.attrs = 'failed'; refreshStatus(); renderSheet(); });
-    Api.hazards(input.coords, signal).then((h) => { if (!live()) return; input.hazards = h; S.enrich.hazards = 'ok'; analyze(); driveRefresh(); refreshStatus(); renderSheet(); saveSession(); })
-      .catch((err) => { if (!live() || err.name === 'AbortError') return; S.enrich.hazards = 'failed'; refreshStatus(); renderSheet(); });
+    const askHazards = (left) => Api.hazards(input.coords, signal).then((h) => { if (!live()) return; input.hazards = h; S.enrich.hazards = 'ok'; analyze(); driveRefresh(); refreshStatus(); renderSheet(); saveSession(); })
+      .catch((err) => {
+        if (!live() || err.name === 'AbortError') return;
+        S.enrich.hazards = 'failed'; refreshStatus(); renderSheet();
+        // the shared map data service is often busy for a moment: ask again by itself, twice
+        if (left > 0) setTimeout(() => { if (live() && S.enrich.hazards === 'failed') { S.enrich.hazards = 'loading'; refreshStatus(); renderSheet(); askHazards(left - 1); } }, left === 2 ? 15000 : 45000);
+      });
+    askHazards(2);
     const mid = input.coords[Math.floor(input.coords.length / 2)];
-    Api.weather(mid[0], mid[1], signal).then((w) => { if (!live()) return; S.weather = w; S.weatherAt = Date.now(); refreshSpeeds(); renderSheet(); }).catch(() => {});
+    Api.weather(mid[0], mid[1], signal).then((w) => { if (!live()) return; gotWeather(w, mid); renderSheet(); }).catch((err) => { if (live() && err.name !== 'AbortError' && lastWeather(mid)) renderSheet(); });
     const a = input.coords[0], b = input.coords[input.coords.length - 1];
     Promise.all([Api.nameOf(a[0], a[1], signal), Api.nameOf(b[0], b[1], signal)]).then(([n1, n2]) => {
       if (!live()) return;

@@ -111,3 +111,17 @@ Not checked on real hardware or against the real service:
 - Whether the Shortcut link opens the Shortcuts app from the Home Screen app.
 - Corner speeds against a real car: the numbers come from typical grip figures and map geometry.
 
+Found on the live site with a route along Gateway Boulevard in Edmonton, and fixed:
+
+- The enforcement history listed one site several times (once per limit and position it was recorded with).
+  Sites are now merged: 742 at most, not thousands.
+- A camera drawn on the map at an official red light camera was called twice. The official record wins.
+- When no weather report could be had, the plan assumed a dry road. It now uses the last report for up to three
+  hours, and otherwise plans for the worse case of the season (packed snow in a northern winter, wet otherwise)
+  and says so.
+- When every map data mirror was busy, bumps and cameras stayed missing until the route was rebuilt. They are now
+  asked for again after 15 and 45 seconds.
+
+Seen on the live site after that: 69 red light cameras read, three of them facing a northbound drive on Gateway
+Boulevard (34 Avenue, Whitemud Drive, 63 Avenue), one road report, corner speeds for a packed snow road at -3 C.
+
