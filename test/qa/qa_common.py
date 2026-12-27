@@ -23,6 +23,7 @@ def init_script(cfg=None, settings=None, view=True, speech_ms=None, extra=''):
     c = dict(CFG); c.update(cfg or {})
     s = "window.SN_CONFIG = %s;\n" % json.dumps(c)
     s += "window.SN_CONFIG.aircraft = false;\n"
+    s += "window.SN_CONFIG.brief = false;\n"
     if view:
         s += "try { if (!localStorage.getItem('sn.view')) localStorage.setItem('sn.view', JSON.stringify({lat: 42.578, lon: 1.515, zoom: 11.6})); } catch (e) {}\n"
     if settings is not None:

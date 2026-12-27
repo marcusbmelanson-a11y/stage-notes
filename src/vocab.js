@@ -85,7 +85,8 @@
       'h:slippery': 'Slippery.',
       'h:redlight': 'Red light camera.',
       'h:roadwork': 'Road works.',
-      'h:closed': 'Road closed ahead.'
+      'h:closed': 'Road closed ahead.',
+      'h:incident': 'Incident ahead.'
     });
     // Entry speed of a corner ("Left three. At forty."), km/h and mph values share clips.
     for (const n of LIMITS) v['v:' + n] = 'At ' + LIMIT_WORDS[n] + '.';

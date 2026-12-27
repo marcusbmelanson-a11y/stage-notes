@@ -147,6 +147,7 @@
  "h:redlight": "Red light camera.",
  "h:roadwork": "Road works.",
  "h:closed": "Road closed ahead.",
+ "h:incident": "Incident ahead.",
  "v:20": "At twenty.",
  "v:25": "At twenty five.",
  "v:30": "At thirty.",

@@ -86,3 +86,28 @@ Not checked on real hardware:
   fallback)
 - real equipment: every signature comes from RF Sentinel's published rules, none was confirmed against a device here
 
+## Corner speeds, open data, music (27 Dec 2026)
+
+Found and fixed:
+
+- Hazards were listed but never spoken when a drive was started before they had loaded: the plan was rebuilt
+  with them, the drive kept the old notes. The drive now takes the new notes from where it is, without repeating
+  a call. Checked by holding the hazard answer back, starting a drive, releasing it: the camera was called.
+- A route restored from the last session never asked for the weather, so its corner speeds assumed a dry road.
+- The two flight feeds taken over from RF Sentinel refuse web pages (seen from the live site). The app now asks
+  OpenSky and leaves a feed alone for an hour once it has refused.
+
+Checked here: profile, speeds and timing (37 checks), open data (24), and in the browser corner speeds, profile
+panel and hazards arriving mid-drive (15), open data, layers and rundown (14), music and apps (14), with the
+publishers and Spotify answered locally. From the live site a service check page confirmed which services a web
+page may read: Edmonton open data, the 511 copy, vehicle specifications and Open-Meteo yes; 511 Alberta itself,
+adsb.lol, adsb.fi and adsb.one no; OpenSky timed out from the test browser.
+
+Not checked on real hardware or against the real service:
+
+- Spotify: the sign-in and the calls follow Spotify's documentation as of December 2026, but were only run
+  against a stand-in. The first real connection will show whether anything differs.
+- OpenSky from a phone connection.
+- Whether the Shortcut link opens the Shortcuts app from the Home Screen app.
+- Corner speeds against a real car: the numbers come from typical grip figures and map geometry.
+

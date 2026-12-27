@@ -58,6 +58,8 @@
         route: { type: 'geojson', data: empty },
         marks: { type: 'geojson', data: empty },
         ovl: { type: 'geojson', data: empty },
+        area: { type: 'geojson', data: empty },
+        qual: { type: 'geojson', data: empty },
         trail: { type: 'geojson', data: empty }
       },
       layers: [
@@ -90,6 +92,10 @@
         { id: 'trail-line', type: 'line', source: 'trail', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': p.routeInk, 'line-opacity': 0.35, 'line-width': zw(1.3, [8, 2, 14, 4, 18, 9]) } },
 
         // the route: an ink line with corners painted in their grade colour
+        // recorded road quality and where enforcement used to work, switched on from the top bar; under the route
+        { id: 'qual-line', type: 'line', source: 'qual', layout: { 'line-cap': 'round', 'line-join': 'round', visibility: 'none' }, paint: { 'line-color': ['match', ['get', 'q'], 'good', '#2E9E5B', 'mid', '#E6A23C', 'bad', '#D7263D', 'loose', p.unpaved, '#8B98A1'], 'line-width': zw(1.4, [10, 1.5, 14, 4, 18, 9]), 'line-opacity': ['match', ['get', 'q'], 'plain', 0.45, 0.85] } },
+        { id: 'area-heat', type: 'heatmap', source: 'area', filter: ['==', ['get', 'k'], 'hist'], layout: { visibility: 'none' }, paint: { 'heatmap-weight': ['get', 'w'], 'heatmap-intensity': zw(1.2, [8, 0.6, 14, 1.6]), 'heatmap-radius': zw(1.6, [8, 8, 12, 22, 15, 60]), 'heatmap-opacity': 0.75,
+          'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'], 0, 'rgba(230,194,41,0)', 0.25, 'rgba(230,194,41,0.45)', 0.55, 'rgba(228,120,46,0.7)', 1, 'rgba(200,30,50,0.85)'] } },
         { id: 'route-case', type: 'line', source: 'route', filter: ['==', ['get', 'k'], 'base'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': p.routeCase, 'line-width': wRouteCase, 'line-opacity': 0.9 } },
         { id: 'route-line', type: 'line', source: 'route', filter: ['==', ['get', 'k'], 'base'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': p.routeInk, 'line-width': wRoute } },
         { id: 'route-unpaved', type: 'line', source: 'route', filter: ['==', ['get', 'k'], 'unpaved'], layout: { 'line-cap': 'butt', 'line-join': 'round' }, paint: { 'line-color': p.unpaved, 'line-width': wRouteWide, 'line-dasharray': [0.5, 0.6], 'line-offset': 0, 'line-opacity': 0.9 } },
@@ -101,6 +107,11 @@
         { id: 'ovl-bump-label', type: 'symbol', source: 'ovl', filter: ['==', ['get', 't'], 'bump'], minzoom: 14, layout: { 'text-field': 'B', 'text-font': ['Noto Sans Bold'], 'text-size': 9.5, 'text-allow-overlap': true, 'text-ignore-placement': true }, paint: { 'text-color': '#FFFFFF' } },
         { id: 'ovl-camera', type: 'circle', source: 'ovl', filter: ['==', ['get', 't'], 'camera'], paint: { 'circle-radius': zw(1.3, [8, 3.5, 13, 7, 18, 11]), 'circle-color': p.camera, 'circle-stroke-color': p.halo, 'circle-stroke-width': 2 } },
         { id: 'ovl-camera-label', type: 'symbol', source: 'ovl', filter: ['==', ['get', 't'], 'camera'], minzoom: 11, layout: { 'text-field': 'C', 'text-font': ['Noto Sans Bold'], 'text-size': 10, 'text-allow-overlap': true, 'text-ignore-placement': true }, paint: { 'text-color': '#FFFFFF' } },
+
+        { id: 'area-isd', type: 'circle', source: 'area', filter: ['==', ['get', 'k'], 'isd'], layout: { visibility: 'none' }, paint: { 'circle-radius': zw(1.3, [8, 3.5, 13, 7.5, 18, 11]), 'circle-color': p.camera, 'circle-stroke-color': p.halo, 'circle-stroke-width': 2 } },
+        { id: 'area-ev', type: 'circle', source: 'area', filter: ['==', ['get', 'k'], 'ev'], layout: { visibility: 'none' }, paint: { 'circle-radius': zw(1.3, [8, 3.5, 13, 7.5, 18, 11]), 'circle-color': p.bump, 'circle-stroke-color': p.halo, 'circle-stroke-width': 2 } },
+        { id: 'area-own', type: 'circle', source: 'area', filter: ['==', ['get', 'k'], 'own'], layout: { visibility: 'none' }, paint: { 'circle-radius': zw(1.3, [8, 3, 13, 6.5, 18, 10]), 'circle-color': '#3B6FE0', 'circle-stroke-color': p.halo, 'circle-stroke-width': 2 } },
+        { id: 'area-label', type: 'symbol', source: 'area', filter: ['!=', ['get', 'k'], 'hist'], minzoom: 11, layout: { visibility: 'none', 'text-field': ['get', 'label'], 'text-font': ['Noto Sans Bold'], 'text-size': 10, 'text-allow-overlap': true, 'text-ignore-placement': true }, paint: { 'text-color': '#FFFFFF' } },
 
         // things on the route
         { id: 'mark-hz', type: 'circle', source: 'marks', filter: ['==', ['get', 'k'], 'hz'], minzoom: 10.5, paint: { 'circle-radius': zw(1.3, [10.5, 4, 14, 8.5, 18, 11]), 'circle-color': p.mark, 'circle-stroke-color': p.markInk, 'circle-stroke-width': 2 } },

@@ -11,6 +11,7 @@ run "free roam, synthetic networks" node test/roam.test.js
 run "network layer fallbacks" node test/api.test.js
 run "lookout: signatures, grouping, aircraft, memory" node test/lookout.test.js
 run "profile, corner speeds, call timing" node test/speeds.test.js
+run "open data: reading, matching, rundown" node test/area.test.js
 if curl -s -m 3 --noproxy '*' http://127.0.0.1:8787/health > /dev/null; then
   run "free roam, real roads" node test/roam.real.test.js
   TAILN=4 run "browser: plan screen" python3 test/e2e_plan.py
@@ -22,6 +23,8 @@ if curl -s -m 3 --noproxy '*' http://127.0.0.1:8787/health > /dev/null; then
   TAILN=1 run "browser: iPhone Home Screen quirks" python3 test/e2e_ios.py
   TAILN=1 run "browser: Lookout scanner" python3 test/e2e_lookout.py
   TAILN=1 run "browser: corner speeds, profile, hazards mid-drive" python3 test/e2e_speeds.py
+  TAILN=1 run "browser: open data, layers, rundown" python3 test/e2e_area.py
+  TAILN=1 run "browser: music and apps" python3 test/e2e_music.py
 else
   echo "mock services not running: browser tests skipped (devtools/start.sh)"
 fi

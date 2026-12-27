@@ -487,7 +487,7 @@
     asphalt: 'asphalt', rough: 'rough'
   };
   const HAZARD_TOL = { camera: 45, bump: 10, dip: 10, chicane: 12, narrows: 12, rumble: 10, rail: 12, grid: 10, ford: 12,
-    pothole: 14, animals: 30, rocks: 30, slippery: 25, redlight: 32, roadwork: 60, closed: 60 };
+    pothole: 14, animals: 30, rocks: 30, slippery: 25, redlight: 32, roadwork: 60, closed: 60, incident: 60 };
   const angDiff = (a, b) => Math.abs(((a - b) % 360 + 540) % 360 - 180);
 
   function mergeRuns(items, sameKey, minLen) {
@@ -590,7 +590,7 @@
       }
       route.hazards.sort((a, b) => a.s - b.s);
       // the same thing mapped twice, or two cameras for the two directions
-      route.hazards = route.hazards.filter((h, i, arr) => !arr.slice(Math.max(0, i - 4), i).some(p => p.type === h.type && h.s - p.s < (h.type === 'camera' || h.type === 'redlight' ? 60 : h.type === 'roadwork' || h.type === 'closed' ? 400 : 8)));
+      route.hazards = route.hazards.filter((h, i, arr) => !arr.slice(Math.max(0, i - 4), i).some(p => p.type === h.type && h.s - p.s < (h.type === 'camera' || h.type === 'redlight' ? 60 : h.type === 'roadwork' || h.type === 'closed' || h.type === 'incident' ? 400 : 8)));
     }
 
     route.limitAt = (s) => { for (const r of route.limitRuns) { if (s >= r.s0 && s < r.s1) return r.kph; } return null; };
@@ -714,7 +714,7 @@
         continue;
       }
       const on = { dip: o.bumps, chicane: o.bumps, narrows: o.bumps, rumble: o.bumps, camera: o.cameras, redlight: o.cameras, rail: o.rail, grid: o.grid, ford: o.ford,
-        pothole: o.misc, animals: o.misc, rocks: o.misc, slippery: o.misc, roadwork: o.misc, closed: true }[h.type];
+        pothole: o.misc, animals: o.misc, rocks: o.misc, slippery: o.misc, roadwork: o.misc, incident: o.misc, closed: true }[h.type];
       if (!on) continue;
       notes.push({ s: h.s, s1: h.s, kind: 'hazard', hz: h.type, label: h.label || null, tokens: [{ t: 'h', k: h.type }] });
     }
@@ -771,7 +771,7 @@
       km, corners: total, byGrade, hairpins, squares,
       perKm: km > 0 ? total / km : 0, degPerKm: km > 0 ? turnDeg / km : 0,
       bumps: count('bump') + count('dip') + count('rumble'), cameras: count('camera'), redlights: count('redlight'),
-      rough: count('pothole') + count('slippery') + count('rocks'), works: count('roadwork') + count('closed'), animals: count('animals'),
+      rough: count('pothole') + count('slippery') + count('rocks'), works: count('roadwork') + count('closed') + count('incident'), animals: count('animals'),
       chicanes: count('chicane') + count('narrows'), rail: count('rail'), grids: count('grid'), fords: count('ford'),
       bridges: route.bridges.length, tunnels: route.tunnels.length, roundabouts: route.rbtSpans.length,
       surface, surfaceKnown: surfTotal > 0,
@@ -787,7 +787,7 @@
   const HZ_KEY = { bump: 'h:bump', bumps: 'h:bumps', dip: 'h:dip', rumble: 'h:rumble', chicane: 'h:chicane', narrows: 'h:narrows',
     camera: 'h:camera', bridge: 'h:bridge', tunnel: 'h:tunnel', rail: 'h:rail', grid: 'h:grid', ford: 'h:ford',
     gravel: 'h:gravel', dirt: 'h:dirt', asphalt: 'h:asphalt', rough: 'h:rough', cobbles: 'h:cobbles',
-    pothole: 'h:pothole', animals: 'h:animals', rocks: 'h:rocks', slippery: 'h:slippery', redlight: 'h:redlight', roadwork: 'h:roadwork', closed: 'h:closed' };
+    pothole: 'h:pothole', animals: 'h:animals', rocks: 'h:rocks', slippery: 'h:slippery', redlight: 'h:redlight', roadwork: 'h:roadwork', closed: 'h:closed', incident: 'h:incident' };
 
   function phrase(key) { return (V.VOCAB[key] || '').replace(/[.!]$/, ''); }
 
