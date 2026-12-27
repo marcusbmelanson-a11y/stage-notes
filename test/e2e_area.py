@@ -53,7 +53,7 @@ with sync_playwright() as p:
     # 1. the plan
     plan = page.evaluate("""() => ({ facts: [...document.querySelectorAll('.facts div')].map(d => d.innerText.replace(/\\n/g, ' ')),
       rows: [...document.querySelectorAll('#book li')].filter(li => /Red light|Road works/.test(li.innerText)).map(li => li.innerText.replace(/\\n+/g, ' | ')),
-      kept: !!localStorage.getItem('sn.area.edm') })""")
+      kept: !!localStorage.getItem('sn.area.edm2') })""")
     R['plan'] = plan
     check('five questions to the publishers', len(asked) == 5 and sum('data.edmonton.ca' in u for u in asked) == 3, asked)
     check('the sheet counts the camera and the report', '1 Red light cameras' in plan['facts'] and '1 Road reports' in plan['facts'], plan['facts'])

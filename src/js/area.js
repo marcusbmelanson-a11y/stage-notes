@@ -105,13 +105,13 @@
     const out = { isd: [], history: [], events: [], region: covers(box, o.cfg), errors: [], at: now };
     const jobs = [];
     if (out.region.edm) {
-      const kept = o.store && o.store.get('sn.area.edm', null);
+      const kept = o.store && o.store.get('sn.area.edm2', null);
       if (kept && now - kept.t < WEEK && kept.isd && kept.history) { out.isd = kept.isd; out.history = kept.history; }
       else {
         const since = new Date(now - 365 * 86400000).toISOString().slice(0, 10), u = urls(o.cfg, box, since);
         jobs.push(Promise.all([get(u.isd), get(u.tickets).catch(() => []), get(u.history)]).then((r) => {
           out.isd = addTickets(parseIsd(r[0]), r[1]); out.history = parseHistory(r[2]);
-          if (o.store && out.isd.length) o.store.set('sn.area.edm', { t: now, isd: out.isd, history: out.history });
+          if (o.store && out.isd.length) o.store.set('sn.area.edm2', { t: now, isd: out.isd, history: out.history });
         }).catch(() => { if (kept && kept.isd) { out.isd = kept.isd; out.history = kept.history || []; out.errors.push('edmonton-old'); } else out.errors.push('edmonton'); }));
       }
     }

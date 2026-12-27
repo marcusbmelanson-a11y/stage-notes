@@ -33,7 +33,7 @@ ok(/7fnd-72gr\.json/.test(u.isd) && /qytp-zt97/.test(u.tickets) && /month_end_da
   const get = async (url) => { asked.push(url); if (/7fnd/.test(url)) return [{ site_id: 'A', approach: 'a', cross_street: 'b', travel_direction: 'Eastbound', latitude: '53.5', longitude: '-113.5' }]; if (/qytp/.test(url)) return [{ site_id: 'A', red: '12' }]; if (/r53s/.test(url)) return [{ site_id: '1', latitude: '53.5', longitude: '-113.5', hours: '10', tickets: '3' }]; return /FeatureServer\/1\//.test(url) ? evJson : { features: [] }; };
   const box = { s: 53.4, w: -113.6, n: 53.6, e: -113.4 };
   const a1 = await A.load(box, { store, get, now: 1e12 });
-  ok(a1.region.edm && a1.region.ab && a1.isd.length === 1 && a1.isd[0].red === 12 && a1.history.length === 1 && a1.events.length === 5 && !a1.errors.length && asked.length === 5 && mem['sn.area.edm'].isd.length === 1, 'first load asks all five');
+  ok(a1.region.edm && a1.region.ab && a1.isd.length === 1 && a1.isd[0].red === 12 && a1.history.length === 1 && a1.events.length === 5 && !a1.errors.length && asked.length === 5 && mem['sn.area.edm2'].isd.length === 1, 'first load asks all five');
   asked.length = 0;
   const a2 = await A.load(box, { store, get, now: 1e12 + 3 * 86400000 });
   ok(a2.isd.length === 1 && asked.length === 2 && asked.every((x) => /FeatureServer/.test(x)), 'within the week only the live road reports are asked again');
