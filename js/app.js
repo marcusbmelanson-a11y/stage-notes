@@ -1156,16 +1156,56 @@
       if (!store.get('sn.view', null) && !S.points.length) locateMe();   // first visit: show the map where the driver is
     };
   }
+  // What the Lookout layer (js/lookout-ui.js) may use of this app.
+  const BASE = self.SN_BASE || '';
+  self.SNApp = { $, esc, icon, store, app, base: BASE, openPanel, closePanel, toast, dbg, standalone,
+    driveFix: () => (D.kind && D.kind !== 'preview' && D.fix) || null, lastLoc: () => S.myLoc || null,
+    center: () => { if (S.route) { const p = S.route.pointAt(0); return { lat: p.lat, lon: p.lon, route: true }; } const v = store.get('sn.view', null); return v && v.zoom > 6 ? { lat: v.lat, lon: v.lon } : null; },
+    route: () => (S.input && S.points.length > 1 ? packRoute() : null) };
+
+  function cleanHanded(v, depth) {
+    if (v == null || typeof v === 'boolean') return v;
+    if (typeof v === 'number') return isFinite(v) ? v : 0;
+    if (typeof v === 'string') return v.length > 400000 ? '' : v.replace(/[<>]/g, '');
+    if (typeof v !== 'object' || depth > 6) return null;
+    if (Array.isArray(v)) return v.slice(0, 20000).map((x) => cleanHanded(x, depth + 1));
+    const o = {};
+    for (const k of Object.keys(v).slice(0, 60)) if (k !== '__proto__' && k !== 'constructor' && k !== 'prototype') o[k] = cleanHanded(v[k], depth + 1);
+    return o;
+  }
+
   function boot() {
     applyTheme(true);
-    Voice.init({ basePath: 'voice/' });
+    // A route handed over in the address (from the Home Screen app to the Safari page) becomes the session.
+    // It comes from outside the app, so it is checked like any other outside data before it is kept. A long route
+    // arrives as its chosen points only and is worked out again here.
+    const handed = /^#r=([A-Za-z0-9_-]+)$/.exec(location.hash);
+    let handedPts = null;
+    if (handed) {
+      try {
+        const d = cleanHanded(JSON.parse(decodeURIComponent(escape(atob(handed[1].replace(/-/g, '+').replace(/_/g, '/'))))), 0);
+        const label = (x) => (typeof x === 'string' && x ? x.slice(0, 120) : null);
+        const pts = (d && Array.isArray(d.points) ? d.points : []).filter((q) => q && typeof q.lat === 'number' && typeof q.lon === 'number' && Math.abs(q.lat) <= 90 && Math.abs(q.lon) <= 180)
+          .slice(0, 25).map((q) => ({ lat: q.lat, lon: q.lon, name: label(q.name) }));
+        if (pts.length > 1) {
+          d.points = pts; d.name = label(d.name);
+          if (typeof d.poly === 'string' && /^[?-~]+$/.test(d.poly)) store.set('sn.session', d); else handedPts = pts;
+        }
+      } catch (e) { /* not a route */ }
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* ignore */ }
+    }
+    Voice.init({ basePath: BASE + 'voice/' });
     applyVoiceSettings();
     initMap();
-    const sess = store.get('sn.session', null);
-    if (sess && sess.poly) { try { unpackRoute(sess); map.once('load', () => fitRoute(false)); } catch (e) { store.del('sn.session'); renderSheet(); } }
+    const sess = handedPts ? null : store.get('sn.session', null);
+    if (handedPts) {
+      const go = () => { S.points = handedPts; pointsChanged(); };
+      store.del('sn.session'); renderSheet();
+      if (noMap) go(); else map.once('load', go);
+    } else if (sess && sess.poly) { try { unpackRoute(sess); map.once('load', () => fitRoute(false)); } catch (e) { store.del('sn.session'); renderSheet(); } }
     else renderSheet();
     if (!settings.seenNotice) firstRunNotice();
-    if ('serviceWorker' in navigator && (location.protocol === 'https:' || /[?&]sw=1/.test(location.search))) navigator.serviceWorker.register('sw.js').catch(() => {});
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || /[?&]sw=1/.test(location.search))) navigator.serviceWorker.register(BASE + 'sw.js').catch(() => {});
   }
   boot();
 })();
