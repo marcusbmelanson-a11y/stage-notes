@@ -161,7 +161,7 @@
     });
   }
 
-  const HAZARD_FILTERS = ['[highway=speed_camera]', '[traffic_calming]', '[railway=level_crossing]', '[barrier=cattle_grid]', '[ford]'];
+  const HAZARD_FILTERS = ['[highway=speed_camera]', '[traffic_calming]', '[railway=level_crossing]', '[barrier=cattle_grid]', '[ford]', '[hazard]'];
 
   /** Speed bumps, cameras, rail crossings and the like near a route. Resolves to engine hazard points. */
   async function hazards(coords, signal) {
@@ -245,9 +245,10 @@
     56: 'Freezing drizzle', 57: 'Freezing drizzle', 61: 'Light rain', 63: 'Rain', 65: 'Heavy rain', 66: 'Freezing rain', 67: 'Freezing rain', 71: 'Light snow', 73: 'Snow', 75: 'Heavy snow',
     77: 'Snow grains', 80: 'Showers', 81: 'Showers', 82: 'Heavy showers', 85: 'Snow showers', 86: 'Snow showers', 95: 'Thunderstorm', 96: 'Thunderstorm', 99: 'Thunderstorm' };
 
+  const sum = (a) => (Array.isArray(a) ? a.reduce((x, y) => x + (+y || 0), 0) : 0);
   async function weather(lat, lon, signal) {
     const url = CFG.meteo + '/v1/forecast?latitude=' + lat.toFixed(3) + '&longitude=' + lon.toFixed(3) +
-      '&current=temperature_2m,precipitation,weather_code,wind_speed_10m,wind_gusts_10m&wind_speed_unit=kmh&timezone=auto';
+      '&current=temperature_2m,precipitation,weather_code,wind_speed_10m,wind_gusts_10m,snow_depth&hourly=rain,snowfall&past_hours=12&forecast_hours=1&wind_speed_unit=kmh&timezone=auto';
     const json = await getJson(url, null, 9000, signal);
     const c = json.current || {};
     if (c.temperature_2m == null) throw new Error('No weather');
@@ -257,7 +258,9 @@
     return {
       tempC: c.temperature_2m, windKph: c.wind_speed_10m, gustKph: c.wind_gusts_10m, code, text: WMO[code] || '',
       // a plain flag, not a forecast: near or below freezing, or wintry precipitation
-      slippery: snowy || c.temperature_2m <= 2, wet
+      slippery: snowy || c.temperature_2m <= 2, wet,
+      // for the grip estimate: snow lying (cm), and what fell in the last twelve hours
+      snowDepthCm: (c.snow_depth || 0) * 100, snow12Cm: sum(json.hourly && json.hourly.snowfall), rain12Mm: sum(json.hourly && json.hourly.rain)
     };
   }
 

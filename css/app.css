@@ -147,7 +147,7 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
 
 .book-title { margin: 20px 0 2px; font-size: 17px; font-weight: 800; }
 .book { list-style: none; margin: 0; padding: 0; }
-.book li { display: grid; grid-template-columns: 50px 46px 40px 1fr; align-items: center; column-gap: 6px; min-height: 48px; border-bottom: 1px solid var(--rule); }
+.book li { display: grid; grid-template-columns: 50px 46px 40px 1fr auto; align-items: center; column-gap: 6px; min-height: 48px; border-bottom: 1px solid var(--rule); }
 .book li.now { background: var(--wash); }
 .book .km { font-weight: 700; font-size: 15px; }
 .book .gap { font-size: 13.5px; color: var(--muted); }
@@ -296,3 +296,19 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; justif
 .panel-body details { margin: 14px 0 6px; }
 .panel-body summary { cursor: pointer; font-weight: 700; padding: 6px 0; }
 #toast { margin-top: var(--lk-h, 0px); }
+
+/* Car and driver: corner speeds in the road book and on the drive screen, and the profile panel */
+.book .spd { justify-self: end; min-width: 34px; text-align: center; font-weight: 800; font-size: 14px; padding: 3px 6px; border-radius: 999px; border: 2px solid var(--warn); color: var(--ink); background: var(--card); }
+.book .spd.lim { border-color: var(--rule); color: var(--muted); }
+.call-speed { display: inline-block; margin-top: 5px; min-width: 46px; text-align: center; font-weight: 800; font-size: 20px; line-height: 1; padding: 6px 9px; border-radius: 999px; border: 3px solid var(--warn); background: var(--card); color: var(--ink); }
+.call-speed.over { background: var(--warn); color: #fff; }
+[data-theme="night"] .call-speed.over { color: #0B1014; }
+.pf-line { display: flex; align-items: center; gap: 8px; width: 100%; margin: 8px 0 0; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 10px; background: var(--wash); color: var(--ink); font: inherit; font-size: 13.5px; font-weight: 600; text-align: left; }
+.pf-line svg { width: 18px; height: 18px; flex: none; }
+.pf-line span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pf-result { background: var(--wash); border-radius: 12px; padding: 12px 14px; margin: 0 0 6px; font-size: 14.5px; line-height: 1.4; }
+.pf-result p { margin: 0 0 6px; }
+.pf-result p:last-child { margin-bottom: 0; }
+.pf-in { font: inherit; font-size: 16px; color: var(--ink); background: var(--card); border: 1px solid var(--rule); border-radius: 8px; padding: 7px 9px; width: 150px; max-width: 46vw; }
+.pf-in.wide { width: 100%; max-width: none; margin: 4px 0; }
+

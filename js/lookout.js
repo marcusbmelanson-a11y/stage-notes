@@ -262,9 +262,15 @@
     return map;
   }
   /** Picks the listed aircraft out of an ADS-B feed answer and measures them from a position. */
+  /** OpenSky gives rows of values; this turns them into the records the other feeds give (feet and knots). */
+  function fromOpenSky(feed) {
+    return ((feed && feed.states) || []).filter(Array.isArray).map((r) => ({ hex: r[0], flight: r[1], lon: r[5], lat: r[6],
+      alt_baro: r[8] === true ? 'ground' : typeof r[7] === 'number' ? r[7] * 3.28084 : null, alt_geom: typeof r[13] === 'number' ? r[13] * 3.28084 : null,
+      gs: typeof r[9] === 'number' ? r[9] * 1.94384 : null }));
+  }
   function policeAircraft(feed, list, lat, lon) {
     const out = [];
-    for (const p of (feed && (feed.ac || feed.aircraft)) || []) {
+    for (const p of feed && feed.states ? fromOpenSky(feed) : (feed && (feed.ac || feed.aircraft)) || []) {
       const hex = String(p.hex || '').toLowerCase().replace(/^~/, ''), info = list.get(hex);
       if (!info || typeof p.lat !== 'number' || typeof p.lon !== 'number') continue;
       const alt = typeof p.alt_baro === 'number' ? p.alt_baro : typeof p.alt_geom === 'number' ? p.alt_geom : null;
@@ -277,7 +283,11 @@
   function feedUrls(lat, lon, km) {
     const nm = Math.max(1, Math.min(250, Math.ceil(km / 1.852) + 1)),   // whole nautical miles, with one to spare for the rounded position
       la = lat.toFixed(2), lo = lon.toFixed(2);
-    return ['https://api.adsb.lol/v2/point/' + la + '/' + lo + '/' + nm, 'https://opendata.adsb.fi/api/v2/lat/' + la + '/lon/' + lo + '/dist/' + nm];
+    // OpenSky first: of the open feeds it is the one that lets a web page read it. The other two answer apps
+    // only (checked from the live site, December 2026) and stay as spares in case that changes.
+    const dLat = (km + 1.5) / 111.2, dLon = dLat / Math.max(0.2, Math.cos(lat * D2R));
+    const box = 'lamin=' + (lat - dLat).toFixed(2) + '&lomin=' + (lon - dLon).toFixed(2) + '&lamax=' + (lat + dLat).toFixed(2) + '&lomax=' + (lon + dLon).toFixed(2);
+    return ['https://opensky-network.org/api/states/all?' + box, 'https://api.adsb.lol/v2/point/' + la + '/' + lo + '/' + nm, 'https://opendata.adsb.fi/api/v2/lat/' + la + '/lon/' + lo + '/dist/' + nm];
   }
 
   // ------------------------------------------------------------------ memory of past sightings

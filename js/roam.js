@@ -131,7 +131,7 @@
     cfg = cfg || {};
     const E = cfg.engine;
     const fetchRoads = cfg.fetchRoads;
-    let noteOptions = cfg.notes || null;
+    let noteOptions = cfg.notes || null, speedOptions = cfg.speeds || null;
     let params = cfg.params || null;
     const T = Object.assign({}, TUNE, cfg.tune);
 
@@ -528,7 +528,7 @@
         if (nd.lat >= minLat - pad && nd.lat <= maxLat + pad && nd.lon >= minLon - pad * 2 && nd.lon <= maxLon + pad * 2) near.push(nd);
       }
       const hazards = near.length ? E.hazardsFromOverpass({ elements: near }) : [];
-      const r = E.analyzeRoute({ coords: p.pts, edges, hazards, source: 'roam' }, { notes: noteOptions || undefined, params: params || undefined });
+      const r = E.analyzeRoute({ coords: p.pts, edges, hazards, source: 'roam' }, { notes: noteOptions || undefined, speeds: speedOptions || undefined, params: params || undefined });
       // No finish call in free roam. Where the prediction will be extended, calls near its end may
       // still be cut off, so they wait for the next rebuild. A prediction that stops at a forced
       // turn or a dead end is complete up to that point and keeps its last calls.
@@ -771,6 +771,7 @@
       /** New note options or geometry parameters: the prediction is rebuilt on the next update. */
       setOptions(o) {
         if (o && 'notes' in o) noteOptions = o.notes;
+        if (o && 'speeds' in o) speedOptions = o.speeds;
         if (o && 'params' in o) params = o.params;
         route = null; matcher = null; pathInfo = null;
       },

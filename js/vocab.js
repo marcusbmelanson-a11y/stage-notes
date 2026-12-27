@@ -78,8 +78,17 @@
       'h:dirt': 'Onto dirt.',
       'h:asphalt': 'Onto asphalt.',
       'h:cobbles': 'Onto cobbles.',
-      'h:rough': 'Rough surface.'
+      'h:rough': 'Rough surface.',
+      'h:pothole': 'Potholes.',
+      'h:animals': 'Animal crossing.',
+      'h:rocks': 'Falling rocks.',
+      'h:slippery': 'Slippery.',
+      'h:redlight': 'Red light camera.',
+      'h:roadwork': 'Road works.',
+      'h:closed': 'Road closed ahead.'
     });
+    // Entry speed of a corner ("Left three. At forty."), km/h and mph values share clips.
+    for (const n of LIMITS) v['v:' + n] = 'At ' + LIMIT_WORDS[n] + '.';
     for (const n of LIMITS) v['l:' + n] = 'Limit ' + LIMIT_WORDS[n] + '.';
     // Navigation.
     Object.assign(v, {
