@@ -4,6 +4,7 @@ set -e
 cd "$(dirname "$0")"
 rm -rf dist && mkdir -p dist/js dist/css dist/fonts dist/vendor dist/voice dist/icons
 cp src/index.html src/manifest.webmanifest dist/
+[ -f src/diag.html ] && cp src/diag.html dist/
 [ -f src/sw.js ] && cp src/sw.js dist/
 cp src/css/app.css dist/css/
 cp src/vocab.js src/engine.js dist/js/
