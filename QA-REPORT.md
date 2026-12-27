@@ -63,3 +63,26 @@ markers, place search (Photon), routing and weather all worked. Two problems sho
 preview drive, GPS drive with reroute and signal loss, free roam drive, lap that ends where it starts: all pass.
 `test/qa`: matcher 35/35, scheduler 18/18, neighbour test ok, engine properties 16/21 (the five left are the
 accepted items above).
+
+## Lookout (26 Dec 2026)
+
+Checked here, with a stand-in for the Bluetooth extension and stand-in aircraft feeds:
+
+- Rules (30 checks): each signature, the watch that borrows the TASER company ID, grouping by shared movement and
+  by arrival, the Canadian registration-to-address rule against all 49 Canadian C-F and C-G rows that carry both,
+  aircraft matching and distance, the distance span, the memory of places.
+- Browser (27 checks): the Safari page under its own name with every shared file found, the first-run notice kept,
+  the feed fallback when the first feed fails, no aircraft alert without a live position, the hint when the
+  extension is installed but not allowed for the site, gear, vehicle, aircraft and remembered-place alerts in
+  text and voice, a clean stop, the Home Screen app's explanation and hand-over link, a full route and a
+  points-only route opening in the Safari page, markup in a handed-over name staying plain text, and an aircraft
+  alert during a GPS drive in the Home Screen app.
+
+Not checked on real hardware:
+
+- the extension itself: whether it reports each device repeatedly (needed for "closing" and "receding" and for
+  grouping by movement; grouping by arrival works either way), and its exact error texts
+- whether the "Open in Safari" link leaves the Home Screen app on every iOS version (the copy-link button is the
+  fallback)
+- real equipment: every signature comes from RF Sentinel's published rules, none was confirmed against a device here
+

@@ -23,6 +23,7 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></symbol>
+    <symbol id="i-lookout" viewBox="0 0 24 24"><path d="M4.5 16.5a9 9 0 0 1 15 0M7.6 14a5.4 5.4 0 0 1 8.8 0"/><circle cx="12" cy="17" r="1.7" fill="currentColor" stroke="none"/><path d="M12 5.5V3"/></symbol>
     <symbol id="i-locate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/></symbol>
     <symbol id="i-routes" viewBox="0 0 24 24"><path d="M6 3.5h12v17l-6-4.2-6 4.2z"/></symbol>
     <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></symbol>
@@ -48,6 +49,7 @@
 </svg>
 
 <div id="app" data-mode="plan">
+  <div id="lkAlert" role="status" hidden></div>
   <div id="map" aria-label="Map"></div>
 
   <!-- planning: search, layers -->
@@ -70,6 +72,7 @@
   </header>
 
   <div class="mapbtns plan-only">
+    <button class="iconbtn raised lkbtn" data-lookout aria-label="Lookout"><svg><use href="#i-lookout"/></svg></button>
     <button class="iconbtn raised" id="btnLocate" aria-label="Show my location"><svg><use href="#i-locate"/></svg></button>
   </div>
 
@@ -97,6 +100,7 @@
 
   <div class="mapbtns drive-only" id="driveMapBtns">
     <button class="iconbtn raised" id="btnRecenter" aria-label="Follow my position" hidden><svg><use href="#i-aim"/></svg></button>
+    <button class="iconbtn raised lkbtn" data-lookout aria-label="Lookout"><svg><use href="#i-lookout"/></svg></button>
   </div>
 
   <footer id="bar" class="drive-only">
@@ -128,6 +132,8 @@
 <script src="js/api.js"></script>
 <script src="js/voice.js"></script>
 <script src="js/roam.js"></script>
+<script src="js/lookout.js"></script>
 <script src="js/app.js"></script>
+<script src="js/lookoutui.js"></script>
 </body>
 </html>

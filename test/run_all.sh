@@ -9,6 +9,7 @@ run "engine, synthetic roads" node test/engine.test.js
 run "engine, recorded real routes" node test/fixtures.test.js
 run "free roam, synthetic networks" node test/roam.test.js
 run "network layer fallbacks" node test/api.test.js
+run "lookout: signatures, grouping, aircraft, memory" node test/lookout.test.js
 if curl -s -m 3 --noproxy '*' http://127.0.0.1:8787/health > /dev/null; then
   run "free roam, real roads" node test/roam.real.test.js
   TAILN=4 run "browser: plan screen" python3 test/e2e_plan.py
@@ -18,6 +19,7 @@ if curl -s -m 3 --noproxy '*' http://127.0.0.1:8787/health > /dev/null; then
   TAILN=1 run "browser: lap that ends where it starts" python3 test/e2e_loop.py
   TAILN=1 run "browser: no map (WebGL off)" python3 test/e2e_nomap.py
   TAILN=1 run "browser: iPhone Home Screen quirks" python3 test/e2e_ios.py
+  TAILN=1 run "browser: Lookout scanner" python3 test/e2e_lookout.py
 else
   echo "mock services not running: browser tests skipped (devtools/start.sh)"
 fi

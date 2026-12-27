@@ -14,6 +14,7 @@ CFG = {
 }
 INIT = """
 window.SN_CONFIG = %s;
+window.SN_CONFIG.aircraft = false;   // no aircraft feed in the test bed; the Lookout test turns it back on
 try { if (!localStorage.getItem('sn.view')) localStorage.setItem('sn.view', JSON.stringify({lat: 42.578, lon: 1.515, zoom: 11.6})); } catch (e) {}
 window.__spoken = [];
 (function () {
