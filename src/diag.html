@@ -11,12 +11,13 @@
 (async function () {
   const out = document.getElementById('out');
   const say = (t) => { const p = document.createElement('p'); p.textContent = t; out.appendChild(p); };
-  for (const u of new URLSearchParams(location.search).getAll('u').slice(0, 12)) {
+  const q = new URLSearchParams(location.search);
+  for (const u of q.getAll('u').slice(0, 12)) {
     if (!/^https:\/\//.test(u)) { say('SKIP ' + u); continue; }
     const t0 = Date.now();
     try {
       const r = await fetch(u, { credentials: 'omit' }), text = await r.text();
-      say('OK ' + r.status + ' ' + (Date.now() - t0) + 'ms ' + (r.headers.get('content-type') || '') + ' ' + text.length + ' chars | ' + u + ' | ' + text.slice(0, 220).replace(/\s+/g, ' '));
+      say('OK ' + r.status + ' ' + (Date.now() - t0) + 'ms ' + (r.headers.get('content-type') || '') + ' ' + text.length + ' chars | ' + u + ' | ' + text.slice(+q.get('from') || 0, (+q.get('from') || 0) + Math.min(4000, +q.get('n') || 220)).replace(/\s+/g, ' '));
     } catch (e) { say('BLOCKED ' + (Date.now() - t0) + 'ms | ' + u + ' | ' + e.message); }
   }
   say('done');
