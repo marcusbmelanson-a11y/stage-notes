@@ -292,6 +292,10 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
 .lk-list .lvl.hot { background: var(--warn); color: #fff; }
 .lk-raw { font: 12px/1.45 ui-monospace, Menlo, monospace; color: var(--muted); white-space: pre-wrap; word-break: break-all; }
 .lk-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+.lk-steps { margin: 6px 0 10px; padding-left: 22px; }
+.lk-steps li { margin: 7px 0; }
+.lk-err { margin: 10px 0 4px; color: var(--warn); }
+pre.lk-raw { margin: 8px 0; }
 a.btn { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
 .panel-body details { margin: 14px 0 6px; }
 .panel-body summary { cursor: pointer; font-weight: 700; padding: 6px 0; }
