@@ -32,7 +32,39 @@
     if (on) geoWatch = navigator.geolocation.watchPosition((p) => { const first = !own; own = { lat: p.coords.latitude, lon: p.coords.longitude, t: Date.now() }; if (first) airAt = 0; },
       () => {}, { enableHighAccuracy: true, maximumAge: 5000, timeout: 30000 });
   }
-  const canScan = () => !!(navigator.bluetooth && navigator.bluetooth.requestLEScan);
+  // The extension (beacio) puts a Web Bluetooth object on the pages it is switched on for: the standard
+  // navigator.bluetooth, and its own handle navigator.beacio. Listen and scan on one and the same object.
+  const ble = () => { const std = navigator.bluetooth, own = navigator.beacio;
+    return std && typeof std.requestLEScan === 'function' ? std : (own && typeof own.requestLEScan === 'function' ? own : null); };
+  const canScan = () => !!ble();
+  /** What this page can see of the extension, from the marks it leaves on a page (its developer kit, detect/install-state.ts):
+   *  'active' its Bluetooth is live here, 'installed' it is on the phone but not live on this page, 'none' no trace of it,
+   *  'other' no trace of it, but the browser has a Bluetooth object of its own. */
+  function extState() {
+    const de = document.documentElement.dataset, own = navigator.beacio;
+    if ((own && own.__beacio) || de.beacioExtension === 'true') return 'active';
+    if ((self.__beacio && self.__beacio.status === 'installed') || de.beacioInstalled === 'true') return 'installed';
+    return navigator.bluetooth ? 'other' : 'none';
+  }
+  // Listening stops when the phone locks, so the screen is kept awake for as long as the page listens.
+  let wake = null;
+  async function awake(on) {
+    try {
+      if (!on) { const w = wake; wake = null; if (w) await w.release(); return; }
+      if (wake || !navigator.wakeLock) return;
+      const w = await navigator.wakeLock.request('screen');
+      if (!scanning) { await w.release(); return; }
+      wake = w; w.addEventListener('release', () => { if (wake === w) wake = null; });
+    } catch (e) { wake = null; }
+  }
+  document.addEventListener('visibilitychange', () => { if (scanning && document.visibilityState === 'visible') awake(true); });
+  let avail = null, lastErrName = '', scanOn = null;   // avail: what getAvailability() answered (true, false, 'failed'), null when not asked
+  function probe() {
+    const bt = navigator.bluetooth || navigator.beacio;
+    if (!bt || typeof bt.getAvailability !== 'function') { avail = null; return; }
+    let q; try { q = Promise.resolve(bt.getAvailability()); } catch (e) { q = Promise.reject(e); }
+    q.then((v) => { v = !!v; if (avail !== v) { avail = v; render(); } }, () => { if (avail !== 'failed') { avail = 'failed'; render(); } });
+  }
   const fresh = (key, ms) => { const now = Date.now(), t = told.get(key) || 0; if (now - t < ms) return false; told.set(key, now); return true; };
   const away = (m, brg) => (m < 75 ? 'right here' : km(m) + ' ' + L.compass(brg));
   const km = (m) => (m < 950 ? Math.round(m / 50) * 50 + ' m' : (m / 1000).toFixed(m < 9500 ? 1 : 0) + ' km');
@@ -95,27 +127,31 @@
 
   // ------------------------------------------------------------------ the scan
   async function start() {
-    lastErr = '';
+    lastErr = ''; lastErrName = '';
     unlockSpeech();
-    if (!canScan()) { render(true); return; }
+    const bt = ble();
+    if (!bt) { render(true); return; }
     try {
-      navigator.bluetooth.addEventListener('advertisementreceived', onAdv);
-      try { scan = await navigator.bluetooth.requestLEScan({ acceptAllAdvertisements: true, keepRepeatedDevices: true }); }
-      catch (e1) { scan = await navigator.bluetooth.requestLEScan(); }
-      scanning = true; A.app.dataset.lk = 'on'; watchPlace(true);
+      scanOn = bt; bt.addEventListener('advertisementreceived', onAdv);
+      try { scan = await bt.requestLEScan({ acceptAllAdvertisements: true, keepRepeatedDevices: true }); }
+      // Only a build that does not know these options gets the bare call. A refusal is shown exactly as it came.
+      catch (e1) { if (!(e1 instanceof TypeError)) throw e1; scan = await bt.requestLEScan(); }
+      scanning = true; A.app.dataset.lk = 'on'; watchPlace(true); awake(true);
       clearInterval(timer); timer = setInterval(tick, 1000);
       A.dbg('LOOKOUT scan started');
     } catch (err) {
-      lastErr = (err && err.message) || String(err); scanning = false;
-      try { navigator.bluetooth.removeEventListener('advertisementreceived', onAdv); } catch (e) { /* ignore */ }
-      A.dbg('LOOKOUT scan failed: ' + lastErr);
+      lastErr = (err && err.message) || String(err); lastErrName = (err && err.name) || ''; scanning = false;
+      try { bt.removeEventListener('advertisementreceived', onAdv); } catch (e) { /* ignore */ }
+      scanOn = null;
+      A.dbg('LOOKOUT scan failed: ' + lastErrName + ' ' + lastErr);
     }
+    probe();
     render(true);
   }
   function stop() {
     try { if (scan && scan.stop) scan.stop(); } catch (e) { /* ignore */ }
-    try { navigator.bluetooth.removeEventListener('advertisementreceived', onAdv); } catch (e) { /* ignore */ }
-    scan = null; scanning = false; clearInterval(timer); timer = null; A.app.dataset.lk = 'off'; watchPlace(false);
+    try { (scanOn || ble()).removeEventListener('advertisementreceived', onAdv); } catch (e) { /* ignore */ }
+    scan = null; scanOn = null; scanning = false; clearInterval(timer); timer = null; A.app.dataset.lk = 'off'; watchPlace(false); awake(false);
     render(true);
   }
 
@@ -162,6 +198,31 @@
     if (r) { try { hash = b64(r); if (hash.length > 24000) hash = b64({ v: 2, name: r.name, points: r.points }); hash = '#r=' + hash; } catch (e) { hash = ''; } }
     return location.host + rootPath + 'lookout/' + hash;
   }
+  // The extension's own guide, opened with a clean address to come back to: no route in it.
+  const guide = 'https://beacio.com/setup?operatorName=Stage%20Notes&return=' + encodeURIComponent(location.origin + location.pathname);
+  const whatItIs = 'The beacio app only lets Safari hear Bluetooth. Telling police gear from everything else, and sounding the alert, happens on this page.';
+  const menuSteps = '<li>In Safari\'s address bar, tap the page menu button: two short lines, sometimes with a puzzle piece on top.</li>' +
+    '<li>In that menu tap <b>beacio</b> itself, not Manage Extensions. If Safari asks about this website, choose Always Allow.</li>' +
+    '<li>Tap <b>Enable Web Bluetooth</b>.</li>';
+  function help() {   // what to do about the last thing the extension said
+    if (!lastErr) return '';
+    let h = '<p class="lk-err"><b>' + esc(lastErr) + '</b></p>';
+    if (/has not enabled|this origin|installed but not active/i.test(lastErr)) h += '<p>The extension is on this phone, but not switched on for this website. Once only:</p><ol class="lk-steps">' + menuSteps + '<li>Tap Reload below, then Start listening.</li></ol><div class="lk-row"><button class="btn line" id="lkReload">Reload</button></div>';
+    else if (/Reload this page|activation timed out/i.test(lastErr)) h += '<p>The extension was switched on after this page had loaded, so the page has to load once more. Then tap Start listening.</p><div class="lk-row"><button class="btn primary" id="lkReload">Reload</button></div>';
+    else if (/still starting up/i.test(lastErr)) h += '<p>Safari has not handed this tab to the extension yet. Wait a few seconds, then tap Start listening again.</p>';
+    else h += '<p>That came from the extension or from Safari. Check that Bluetooth is on, tap Reload and try once more. If it comes back, open the details at the foot of this panel and copy them, so the cause can be traced.</p><div class="lk-row"><button class="btn line" id="lkReload">Reload</button></div>';
+    return h;
+  }
+  function diag() {   // everything needed to tell from afar why listening will not start
+    const de = document.documentElement.dataset, own = navigator.beacio, std = navigator.bluetooth;
+    return ['Stage Notes Lookout' + (self.SN_BUILT && !/^__/.test(self.SN_BUILT) ? ', built ' + self.SN_BUILT : ''),
+      'page: ' + (A.standalone() ? 'Home Screen app' : 'browser tab') + ', ' + location.host + location.pathname,
+      'extension: ' + extState() + ' (ready ' + (de.beacioExtension || '-') + ', installed ' + (de.beacioInstalled || '-') + ', status ' + ((self.__beacio && self.__beacio.status) || '-') + ', own handle ' + (own ? (own.__beacio ? 'yes' : 'unmarked') : 'no') + ')',
+      'bluetooth object: ' + (std ? 'yes' : 'no') + ', can scan: ' + (ble() ? 'yes' : 'no') + ', available: ' + (avail == null ? 'not asked' : avail),
+      'last message: ' + (lastErr ? (lastErrName ? lastErrName + ': ' : '') + lastErr : 'none'),
+      'listening: ' + (scanning ? 'yes' : 'no') + ', broadcasts heard: ' + heard,
+      navigator.userAgent].join('\n');
+  }
   function html() {
     const now = Date.now();
     let h = '';
@@ -170,11 +231,20 @@
         '<div class="lk-row"><a class="btn primary" id="lkOpen" href="x-safari-' + scheme + esc(safariLink()) + '">Open in Safari</a><button class="btn line" id="lkCopy">Copy the link</button></div>' +
         '<p class="fine">Your current route goes along. If Safari does not open, copy the link and paste it into Safari. For a Home Screen icon that opens it: in Safari tap Share, Add to Home Screen, and switch off "Open as Web App".</p>';
     } else if (!canScan()) {
-      h += '<p><b>One-time setup.</b> Safari needs the free "beacio" extension (also listed as WebBLE) to hear Bluetooth. Install it, then switch it on in Settings, Apps, Safari, Extensions and allow it for this site. Come back and reload.</p>' +
-        '<div class="lk-row"><a class="btn primary" href="https://apps.apple.com/app/id6761301368" target="_blank" rel="noopener">Get the extension</a><button class="btn line" id="lkReload">Reload</button></div>';
+      const st = extState();
+      if (st === 'none') h += '<p><b>Safari cannot see the extension on this page.</b> Listening needs the free beacio extension, switched on for Safari and allowed on websites. Once only:</p><ol class="lk-steps">' +
+        '<li>Install beacio and open it once, so it can ask to use Bluetooth.</li>' +
+        '<li>Open the Settings app. Go to Apps, Safari, Extensions, beacio and switch on <b>Allow Extension</b>.</li>' +
+        '<li>On that same screen, under Permissions, tap <b>Other Websites</b> and choose <b>Allow</b>. "Allow for One Day" runs out without a word.</li>' +
+        '<li>Come back to this tab and tap Reload. A Private tab will not do: Safari switches extensions off there.</li></ol>';
+      else if (st === 'installed') h += '<p><b>The extension is on this phone, but not switched on for this website.</b> Once only:</p><ol class="lk-steps">' + menuSteps + '<li>Tap Reload below, then Start listening.</li></ol>';
+      else if (st === 'active') h += '<p><b>The extension is live on this page, but it offers no listening.</b> Update beacio from the App Store, then tap Reload.</p>';
+      else h += '<p><b>This browser cannot listen for Bluetooth broadcasts.</b> On an iPhone, open this page in Safari with the free beacio extension.</p>';
+      h += '<div class="lk-row">' + (st !== 'installed' ? '<a class="btn ' + (st === 'none' ? 'primary' : 'line') + '" href="https://apps.apple.com/app/id6761301368" target="_blank" rel="noopener">Get the extension</a>' : '') + '<button class="btn ' + (st === 'none' ? 'line' : 'primary') + '" id="lkReload">Reload</button></div>' +
+        '<p class="fine"><a href="' + guide + '" target="_blank" rel="noopener">The extension\'s own setup guide</a> shows these steps with pictures. ' + whatItIs + '</p>';
     } else {
       h += '<div class="lk-row"><button class="btn ' + (scanning ? 'line' : 'primary') + '" id="lkToggle">' + (scanning ? 'Stop listening' : 'Start listening') + '</button></div>' +
-        '<p class="fine">' + (scanning ? 'Listening. ' + reg.all(now).length + ' devices in range, ' + heard + ' broadcasts heard.' : 'Keep this Safari page open and the screen on while it listens.') + (lastErr ? ' <b>' + esc(lastErr) + '</b>' + (/not enabled|this origin/i.test(lastErr) ? ' In Safari, tap the extensions button in the address bar, open beacio and choose "Enable Web Bluetooth", then try again.' : '') : '') + '</p>';
+        '<p class="fine">' + (scanning ? 'Listening. ' + reg.all(now).length + ' devices in range, ' + heard + ' broadcasts heard.' : (navigator.wakeLock ? 'Keep this Safari page in front while it listens. The screen is kept awake for you.' : 'Keep this Safari page in front and the screen on while it listens.')) + (lastErr ? '' : ' ' + whatItIs) + '</p>' + help();
     }
     const veh = reg.vehicles(now), flagged = reg.flagged(now);
     h += '<h3>Flagged now</h3>';
@@ -202,9 +272,10 @@
     h += '<details><summary>Everything in range (' + all.length + ')</summary><p class="lk-raw">' + (all.length ? all.slice(0, 60).map((d) => esc((d.name || 'unnamed') + '  ' + (d.rssi != null ? Math.round(d.rssi) + ' dBm' : '') +
       (d.mfr.length ? '  maker ' + d.mfr.map((m) => '0x' + m.toString(16).toUpperCase().padStart(4, '0')).join(' ') : '') + (d.shorts.length ? '  services ' + d.shorts.map((m) => '0x' + m.toString(16).toUpperCase().padStart(4, '0')).join(' ') : ''))).join('\n') : 'Nothing heard yet.') + '</p></details>' +
       '<p class="fine">Lookout only listens. It recognises equipment by what it broadcasts, at tens of metres, and it can be wrong both ways: shops and couriers use some of the same gear, and much police equipment is silent. It cannot hear radar or laser. Signature rules ported from <a href="https://github.com/CIS-C0/RFSentinel" target="_blank" rel="noopener">RF Sentinel</a> (GPL-3.0).</p>';
+    if (!A.standalone()) h += '<details data-k="diag"><summary>Details for troubleshooting</summary><pre class="lk-raw" id="lkDiagText">' + esc(diag()) + '</pre><div class="lk-row"><button class="btn line" id="lkDiag">Copy details</button></div></details>';
     return h;
   }
-  let openDetails = false, pressing = false, dirty = false, shown = '';
+  const openSet = new Set(); let pressing = false, dirty = false, shown = '';
   document.addEventListener('pointerdown', (e) => { if (e.target.closest && e.target.closest('#panel')) pressing = true; }, true);
   ['pointerup', 'pointercancel'].forEach((n) => document.addEventListener(n, () => setTimeout(() => { pressing = false; if (dirty) render(); }, 350), true));
   function render(now) {   // now: the change comes from the tap itself, so repaint at once
@@ -214,10 +285,10 @@
     dirty = false;
     const h = html();
     if (h === shown && body.firstChild) return;
-    const st = body.scrollTop, det = body.querySelector('details');
-    if (det) openDetails = det.open;
+    const st = body.scrollTop;
+    body.querySelectorAll('details').forEach((d) => { const k = d.dataset.k || ''; if (d.open) openSet.add(k); else openSet.delete(k); });
     body.innerHTML = shown = h;
-    const d2 = body.querySelector('details'); if (d2) d2.open = openDetails;
+    body.querySelectorAll('details').forEach((d) => { if (openSet.has(d.dataset.k || '')) d.open = true; });
     body.scrollTop = st;
   }
   let watch = null, could = false;
@@ -225,12 +296,14 @@
     const body = A.openPanel('Lookout', '');
     body.dataset.lk = '1'; shown = '';
     // The extension can arrive a moment after the page: keep an eye on it while the panel is open.
-    could = canScan(); clearInterval(watch);
-    watch = setInterval(() => { if (!panelBody()) { clearInterval(watch); watch = null; } else if (canScan() !== could) { could = canScan(); render(); } }, 1000);
+    const seen = () => canScan() + extState();
+    could = seen(); clearInterval(watch); probe();
+    watch = setInterval(() => { if (!panelBody()) { clearInterval(watch); watch = null; } else if (seen() !== could) { could = seen(); probe(); render(); } }, 1000);
     body.addEventListener('click', (e) => {
       const t = e.target, s = t.closest('[data-lksw]'), g = t.closest('[data-lkseg] button');
       if (t.closest('#lkToggle')) { if (scanning) stop(); else start(); }
       else if (t.closest('#lkReload')) location.reload();
+      else if (t.closest('#lkDiag')) { (navigator.clipboard ? navigator.clipboard.writeText(diag()) : Promise.reject()).then(() => A.toast('Details copied. Paste them into a message.'), () => A.toast('Press and hold the text above to copy it.', null, null, 6000)); }
       else if (t.closest('#lkCopy')) { const link = scheme + safariLink(); (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(() => A.toast('Link copied. Paste it into Safari.'), () => A.toast(link, null, null, 9000)); }
       else if (t.closest('#lkForget')) { log = []; store.set('sn.lookout.log', log); render(true); A.toast('Sightings forgotten.'); }
       else if (s) { cfg[s.dataset.lksw] = !cfg[s.dataset.lksw]; save(); if (s.dataset.lksw === 'aircraft' && cfg.aircraft) { airAt = 0; pollAircraft(); } render(true); }
@@ -250,8 +323,8 @@
     if (age > (busy ? every : 180000) || (age > 8000 && moved(0))) pollAircraft();
   }, 4000);
   A.app.dataset.lk = 'off';
-  self.SNLookoutUI = { open, start, stop, state: () => ({ scanning, heard, flagged: reg.flagged(Date.now()).length, vehicles: reg.vehicles(Date.now()).length, aircraft: aircraft.length, log: log.length }) };
-  ['beacio:ready', 'beacio:extension:ready'].forEach((n) => self.addEventListener(n, () => render()));
+  self.SNLookoutUI = { open, start, stop, state: () => ({ scanning, awake: !!wake, heard, flagged: reg.flagged(Date.now()).length, vehicles: reg.vehicles(Date.now()).length, aircraft: aircraft.length, log: log.length }) };
+  ['beacio:ready', 'beacio:extension:ready', 'beacio:notinstalled'].forEach((n) => self.addEventListener(n, () => { probe(); render(); }));
   // On the Lookout page the panel opens by itself, once nothing else (the first-run notice) is in the way.
   if (self.SN_LOOKOUT) { const first = () => { if ($('panel').hidden) open(); else setTimeout(first, 700); }; setTimeout(first, 600); }
 })();

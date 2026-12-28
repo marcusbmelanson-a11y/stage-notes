@@ -7,13 +7,16 @@ from e2e_quick import *
 
 DAY = 86400000
 BLE = """
-window.__ble = { listeners: new Set(), scans: 0, stops: 0, fail: false, opts: null };
+window.__ble = { listeners: new Set(), scans: 0, stops: 0, calls: 0, fail: false, opts: null };
+window.__wake = { on: 0, off: 0 };   // the test browser refuses real wake locks: stand in for the phone's
+try { Object.defineProperty(Navigator.prototype, 'wakeLock', { configurable: true, get: () => ({ request() { window.__wake.on++; const l = new Set();
+  const w = { released: false, addEventListener(n, f) { l.add(f); }, release() { w.released = true; window.__wake.off++; l.forEach((f) => f()); return Promise.resolve(); } }; return Promise.resolve(w); } }) }); } catch (e) {}
 if (window.SN_CONFIG) delete window.SN_CONFIG.aircraft;
 (function () {
   const bt = {
     addEventListener(n, f) { if (n === 'advertisementreceived') window.__ble.listeners.add(f); },
     removeEventListener(n, f) { window.__ble.listeners.delete(f); },
-    requestLEScan(o) { window.__ble.opts = o || null; if (window.__ble.fail) return Promise.reject(new Error('User has not enabled Web Bluetooth for this origin.'));
+    requestLEScan(o) { window.__ble.opts = o || null; window.__ble.calls++; if (window.__ble.fail) { const e = new Error(typeof window.__ble.fail === 'string' ? window.__ble.fail : 'User has not enabled Web Bluetooth for this origin.'); e.name = 'NotFoundError'; return Promise.reject(e); }
       window.__ble.scans++; return Promise.resolve({ active: true, stop() { window.__ble.stops++; } }); },
     requestDevice() { return Promise.reject(new Error('not used')); }
   };
@@ -78,11 +81,20 @@ with sync_playwright() as p:
     check('remembered place listed', '2 different days' in body and 'Axon body camera' in body, body[-700:])
 
     # 4. the extension is there but not allowed for this site yet
+    c0 = page.evaluate("window.__ble.calls")
     page.evaluate("window.__ble.fail = true"); page.locator('#lkToggle').click(); page.wait_for_timeout(400)
     body = page.evaluate("document.querySelector('#panel .panel-body').innerText")
     check('explains how to allow the site', 'Enable Web Bluetooth' in body and not page.evaluate("SNLookoutUI.state().scanning"), body[:300])
+    diagtxt = page.evaluate("document.getElementById('lkDiagText').textContent")
+    check('a refusal is shown as it came, once, with the steps and the details to copy', 'not Manage Extensions' in body and 'User has not enabled Web Bluetooth for this origin.' in body and page.evaluate("window.__ble.calls") == c0 + 1 and page.evaluate("!!document.getElementById('lkReload')")
+          and 'last message: NotFoundError: User has not enabled Web Bluetooth for this origin.' in diagtxt and 'can scan: yes' in diagtxt and 'browser tab' in diagtxt, [body[:260], diagtxt])
+    page.evaluate("window.__ble.fail = 'Reload this page and try again.'"); page.locator('#lkToggle').click(); page.wait_for_timeout(400)
+    body2 = page.evaluate("document.querySelector('#panel .panel-body').innerText")
+    check('a late switch-on asks for one reload, nothing more', 'has to load once more' in body2 and 'Enable Web Bluetooth' not in body2 and page.evaluate("document.getElementById('lkReload').classList.contains('primary')"), body2[:300])
     page.evaluate("window.__ble.fail = false"); page.locator('#lkToggle').click(); page.wait_for_timeout(400)
     st = page.evaluate("({ s: SNLookoutUI.state(), opts: window.__ble.opts, n: window.__ble.listeners.size, btn: document.getElementById('lkToggle').textContent })")
+    page.wait_for_timeout(300); R['awake while listening'] = page.evaluate("SNLookoutUI.state().awake")
+    check('the screen is kept awake while it listens, and only then', R['awake while listening'] is True and page.evaluate("window.__wake") == {'on': 1, 'off': 0}, [R['awake while listening'], page.evaluate("window.__wake")])
     check('scan starts for every broadcast, repeats kept', st['s']['scanning'] and st['opts'] == {'acceptAllAdvertisements': True, 'keepRepeatedDevices': True} and st['n'] == 1 and st['btn'] == 'Stop listening', st)
 
     # 5. listening brings a live position: the aircraft is announced, and so is the remembered place
@@ -116,10 +128,33 @@ with sync_playwright() as p:
     check('spoken alerts', all(k in sp for k in ('Police aircraft', 'Gear seen here before', 'Police gear', 'Possible patrol car')), sp)
     page.locator('#lkToggle').click(); page.wait_for_timeout(300)
     st = page.evaluate("({ s: SNLookoutUI.state(), stops: window.__ble.stops, n: window.__ble.listeners.size, lk: document.getElementById('app').dataset.lk })")
+    check('the screen may sleep again once it stops', page.evaluate("SNLookoutUI.state().awake") is False and page.evaluate("window.__wake") == {'on': 1, 'off': 1}, page.evaluate("window.__wake"))
     check('scan stops cleanly', not st['s']['scanning'] and st['stops'] == 1 and st['n'] == 0 and st['lk'] == 'off', st)
     check('no missing files', not bad, bad[:5])
     errs = [l for l in logs if l[0] in ('pageerror', 'console.error') and 'adsb.lol' not in l[1] and 'ERR_FAILED' not in l[1]]
     check('no script errors', not errs, errs[:5])
+
+    # 6b. Safari as it is on a phone: no extension, the extension not switched on for the site, and only its own handle
+    NOBT = "try { Object.defineProperty(Navigator.prototype, 'bluetooth', { get: () => undefined, configurable: true }); } catch (e) {}"
+    def fresh(extra):
+        c = b.new_context(viewport={'width': 393, 'height': 852}, device_scale_factor=2, is_mobile=True, has_touch=True, geolocation={'latitude': 42.5556, 'longitude': 1.5332}, permissions=['geolocation'])
+        c.add_init_script(INIT); c.add_init_script(NOBT)
+        if extra: c.add_init_script(extra)
+        c.add_init_script("try { if (!localStorage.getItem('sn.settings')) localStorage.setItem('sn.settings', JSON.stringify({seenNotice: true, soundChecked: true, voice: 'system'})); } catch (e) {}")
+        [c.route(host, feed) for host in ('https://opensky-network.org/**', 'https://api.adsb.lol/**', 'https://opendata.adsb.fi/**')]
+        pg = c.new_page(); pg.goto(BASE + '/app/lookout/index.html'); pg.wait_for_selector('#panel .panel-body[data-lk]', timeout=9000); pg.wait_for_timeout(500)
+        return c, pg
+    SEE = "({ text: document.querySelector('#panel .panel-body').innerText, get: !!document.querySelector('#panel a[href*=\"apps.apple.com/app/id6761301368\"]'), guide: (document.querySelector('#panel a[href*=\"beacio.com/setup\"]') || {}).href || '', toggle: !!document.getElementById('lkToggle'), diag: document.getElementById('lkDiagText').textContent })"
+    c3, pg = fresh(None); t = pg.evaluate(SEE); c3.close()
+    from urllib.parse import quote
+    check('no extension: the Settings steps, the store link and a clean link to its guide', 'Safari cannot see the extension' in t['text'] and 'Allow Extension' in t['text'] and 'Other Websites' in t['text'] and t['get'] and not t['toggle']
+          and t['guide'] == 'https://beacio.com/setup?operatorName=Stage%20Notes&return=' + quote(BASE + '/app/lookout/index.html', safe='') and 'extension: none' in t['diag'] and 'bluetooth object: no' in t['diag'], {k: str(v)[:220] for k, v in t.items()})
+    c4, pg = fresh("window.__beacio = { status: 'installed' };"); t = pg.evaluate(SEE); c4.close()
+    check('installed, not switched on for the site: the page menu steps', 'not switched on for this website' in t['text'] and 'Enable Web Bluetooth' in t['text'] and 'not Manage Extensions' in t['text'] and not t['get'] and not t['toggle'] and 'extension: installed' in t['diag'], {k: str(v)[:220] for k, v in t.items()})
+    c5, pg = fresh(BLE.replace("'bluetooth'", "'beacio'").replace('const bt = {', 'const bt = { __beacio: true,'))
+    pg.locator('#lkToggle').click(); pg.wait_for_timeout(500)
+    st5 = pg.evaluate("({ s: SNLookoutUI.state(), n: window.__ble.listeners.size, std: !!navigator.bluetooth, diag: document.getElementById('lkDiagText').textContent })"); c5.close()
+    check('listens through the extension\'s own handle when the standard one is absent', st5['s']['scanning'] and st5['n'] == 1 and not st5['std'] and 'own handle yes' in st5['diag'] and 'listening: yes' in st5['diag'], st5)
 
     # 7. the Home Screen app: scanning is explained and the route is handed to Safari
     ctx2 = b.new_context(viewport={'width': 393, 'height': 852}, device_scale_factor=2, is_mobile=True, has_touch=True, geolocation={'latitude': 42.5556, 'longitude': 1.5332}, permissions=['geolocation'])

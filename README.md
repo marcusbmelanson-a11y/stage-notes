@@ -158,9 +158,14 @@ What it recognises, by what a device says about itself (never by its hardware ad
 
 Where it runs:
 
-- `lookout/` is the same app as a plain Safari page. Scanning needs Safari with the free WebBLE extension (shown as
-  "beacio" or "ioswebble" on the App Store), because Safari on iPhone has no Bluetooth access of its own. Open the
-  page, tap Start listening, and keep it in front with the screen on.
+- `lookout/` is the same app as a plain Safari page. Scanning needs Safari with the free beacio extension (also
+  listed as WebBLE or "ioswebble"), because Safari on iPhone has no Bluetooth access of its own. The extension only
+  gives Safari its ears: its own app lists every Bluetooth device and knows nothing about police gear. It has to be
+  switched on twice, once each: in Settings (Apps, Safari, Extensions, beacio: Allow Extension, and Other Websites
+  set to Allow), and then for this website (Safari's page menu, beacio, Enable Web Bluetooth, reload). The panel
+  reads the marks the extension leaves on a page, says which of those steps is missing, shows the extension's own
+  message when listening is refused, and has a fold-out of details to copy when it still will not start. While it
+  listens the screen is kept awake; keep the page in front.
 - The Home Screen app cannot scan: iOS does not run Safari extensions inside Home Screen apps, and it pauses
   Safari whenever another app is in front. It does watch for police aircraft, which needs no extension, and
   announces them during a drive. Its Lookout button hands the current route to the Safari page.

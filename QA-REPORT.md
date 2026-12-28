@@ -137,3 +137,20 @@ in the road book, its switch, the drive screen, and that no spoken speed passes 
 A ready-made Shortcut file could not be supplied: an iPhone only imports shortcut files signed by a Mac or by
 iCloud. The free signing service found refuses uploads from other web pages, and this workspace may not reach it.
 
+## Lookout on a real phone (28 Dec 2026)
+
+First report from an iPhone: the extension was installed and its own app scanned, but listening did not start on the
+Lookout page, which showed an error. The exact words were not reported. Read against the extension's developer kit
+(github.com/wklm/beacio-sdk, 2.2.6), the page's instructions were too thin: the extension must be allowed in Settings
+and then enabled for the website from Safari's page menu, and a reload is needed after that. Changed:
+
+- The panel now tells four states apart from the marks the extension leaves (none, installed, live, another
+  browser) and gives the steps for each in the phone's own words.
+- A refusal is shown exactly as the extension worded it, with the matching fix. The second, bare scan call that
+  could hide the first refusal is gone, except for a build that does not know the options.
+- Listening also works through the extension's own handle (navigator.beacio) where the standard object is absent.
+- A fold-out of details (build, page, extension marks, Bluetooth object, last message) can be copied and sent.
+- The screen is kept awake while the page listens.
+
+Checked in the browser with stand-ins for each state: 35 checks. Still not run on a phone: the extension itself.
+
